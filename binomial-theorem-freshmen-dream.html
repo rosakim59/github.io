@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>이항정리와 freshman's dream — 틀린 공식이 맞아떨어지는 세계</title>
+
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap">
+
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+
+  <style>
+    :root {
+      --primary:      #24325b;
+      --accent:       #4f7fe8;
+      --bg:           #faf8f4;
+      --card:         #ffffff;
+      --text:         #2c2c3a;
+      --muted:        #6b7280;
+      --border:       #e2e8f0;
+
+      --pastel-def:    #e6f4ec;
+      --pastel-thm:    #e8f1fd;
+      --pastel-proof:  #f3eeff;
+      --pastel-ex:     #fff4e6;
+      --pastel-remark: #f1f5f9;
+      --pastel-sum:    #e8f7f7;
+
+      --border-def:    #4ab870;
+      --border-thm:    #4f7fe8;
+      --border-proof:  #9b6de8;
+      --border-ex:     #f4963a;
+      --border-remark: #94a3b8;
+      --border-sum:    #2db3b3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.95;
+      font-size: 17px;
+      word-break: keep-all;
+    }
+
+    /* ── 헤더 ── */
+    header {
+      background: linear-gradient(135deg, #24325b 0%, #3d5a99 100%);
+      color: white;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    header h1 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.7rem;
+      line-height: 1.4;
+    }
+    header .subtitle {
+      font-size: 1rem;
+      opacity: 0.82;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+    }
+
+    /* ── 레이아웃 ── */
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 3rem;
+    }
+
+    h2 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.42rem;
+      color: var(--primary);
+      margin: 3rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2.5px solid var(--accent);
+    }
+
+    h3 {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.08rem;
+      color: var(--primary);
+      margin: 1.8rem 0 0.5rem;
+    }
+
+    p { margin-bottom: 1.2rem; }
+    ul, ol { padding-left: 1.6rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.45rem; }
+
+    /* ── 공통 박스 ── */
+    .box {
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+      padding: 1.1rem 1.4rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    .box.definition { border-color: var(--border-def);    background: var(--pastel-def); }
+    .box.theorem    { border-color: var(--border-thm);    background: var(--pastel-thm); }
+    .box.proof      { border-color: var(--border-proof);  background: var(--pastel-proof); }
+    .box.example    { border-color: var(--border-ex);     background: var(--pastel-ex); }
+    .box.remark     { border-color: var(--border-remark); background: var(--pastel-remark); }
+
+    .box-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.55rem;
+      opacity: 0.55;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+
+    /* ── 질문 박스 ── */
+    .question-box {
+      border-left: 4px solid #f0c040;
+      background: #fff8e1;
+      padding: 1.1rem 1.4rem;
+      margin: 1.5rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+    }
+
+    /* ── SVG 삽화 ── */
+    .figure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem 1rem;
+      margin: 2rem 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      overflow-x: auto;
+    }
+    .figure figcaption {
+      margin-top: 0.8rem;
+      font-size: 0.87rem;
+      color: var(--muted);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+    }
+
+    /* ── 핵심 요약 ── */
+    .summary {
+      background: var(--pastel-sum);
+      border: 1.5px solid var(--border-sum);
+      border-radius: 10px;
+      padding: 1.6rem 2rem;
+      margin-top: 2.8rem;
+    }
+    .summary h2 {
+      border-bottom-color: var(--border-sum);
+      margin-top: 0;
+    }
+    .summary ul li::marker { color: var(--border-ex); }
+
+    /* ── 한글 강조: italic 완전 차단 ── */
+    em, i, .em {
+      font-style: normal;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* ── 디스플레이 수식 ── */
+    .math {
+      display: block;
+      text-align: center;
+      margin: 14px 0 6px;
+      overflow-x: auto;
+    }
+    .katex-display { margin: 1.4rem 0; overflow-x: auto; }
+
+    /* ── 푸터 ── */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.83rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>이항정리와 freshman's dream<br>— 틀린 공식이 맞아떨어지는 세계 —</h1>
+  <p class="subtitle">이항계수 · 파스칼의 삼각형 · 유한체(finite field)</p>
+</header>
+
+<div class="container">
+
+  <!-- ① 도입 -->
+  <h2>🎓 너무나 자연스러운, 그러나 틀린 공식</h2>
+
+  <p>
+    수학을 처음 배울 때, 많은 사람은 한 번쯤 이런 생각을 한다.
+    곱셈은 덧셈에 분배되는데, 지수도 덧셈에 분배되면 얼마나 편할까 하고 말이다.
+  </p>
+
+  <div class="question-box">
+    $$(x+y)^n = x^n+y^n$$
+    정말 항상 틀릴까?<br>
+    그렇다면 정확히 어디서 틀리고, 왜 어떤 세계에서는 참이 될까?
+  </div>
+
+  <p>
+    이 유혹을 수학자들은 유머 섞어 <span class="em">freshman's dream</span>(신입생의 꿈)이라 부른다.
+    이 글에서는 먼저 그 공식이 왜 보통의 수 체계에서는 성립하지 않는지 살펴보고,
+    이어서 이항정리(binomial theorem)와 파스칼의 삼각형(Pascal's triangle)을 통해 그 이유를 드러낸다.
+    마지막에는 계산 규칙이 달라지면 같은 식의 운명도 달라진다는 사실을 본다.
+  </p>
+
+  <!-- ② 선택 논증 -->
+  <h2>📦 $(x+y)^n$을 직접 펼쳐 보자</h2>
+
+  <p>
+    $(x+y)^3$을 손으로 직접 전개해 보자.
+    $(x+y)^3 = (x+y)(x+y)(x+y)$이므로,
+    세 괄호에서 각각 $x$ 또는 $y$ 하나씩을 골라 곱하면 하나의 항이 만들어진다.
+  </p>
+  <p>
+    예를 들어 첫째 괄호에서 $x$, 둘째에서 $x$, 셋째에서 $y$를 고르면 $x^2y$가 된다.
+    세 괄호 중에서 "$y$를 고를 괄호" 1개를 선택하는 방법은 몇 가지일까?
+    첫째, 둘째, 셋째 — 딱 $3$가지다.
+    따라서 $x^2y$ 항의 계수는 $3$이다.
+  </p>
+
+  <div class="question-box">
+    $n$개의 괄호 $(x+y)^n$에서 $x^k y^{n-k}$ 항을 만들려면,<br>
+    $n$개의 괄호 중 정확히 $k$개에서 $x$를 선택해야 한다.<br>
+    그 방법의 수 = "$n$개 중 $k$개를 선택하는 방법의 수" = $\dbinom{n}{k}$
+  </div>
+
+  <p>
+    $\dbinom{n}{k}$는 이항계수(binomial coefficient)라 부르며,
+    $$\dbinom{n}{k} = \frac{n!}{k!\,(n-k)!}$$
+    로 계산한다. 이 논거가 곧 이항정리의 핵심 증명이다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 (Binomial Theorem · 이항정리)</div>
+    <p>$n$이 0 이상의 정수이고 $x$, $y$가 임의의 수일 때,</p>
+    <p class="math">$$
+      (x+y)^n \;=\; \sum_{k=0}^{n} \binom{n}{k} x^k y^{n-k}
+      \;=\; \binom{n}{0}y^n + \binom{n}{1}xy^{n-1} + \cdots + \binom{n}{n}x^n
+    $$</p>
+  </div>
+
+  <p>
+    쉽게 말하면 — $(x+y)^n$을 전개하면 총 $n+1$개의 항이 나오고,
+    $x^k y^{n-k}$ 앞의 계수는 "$n$개 중 $k$개"를 선택하는 경우의 수인 $\binom{n}{k}$다.
+    freshman's dream이 성립하려면 양 끝 항 $x^n$과 $y^n$만 남고 중간항이 모두 사라져야 한다.
+    즉 $1 \le k \le n-1$인 모든 $k$에 대해 $\binom{n}{k} = 0$이어야 한다.
+  </p>
+
+  <!-- ③ 파스칼의 삼각형 SVG -->
+  <h2>🔺 파스칼의 삼각형과 이항계수</h2>
+
+  <p>
+    이항계수들을 삼각형 모양으로 배열하면 놀라운 규칙이 나타난다.
+    $n$행 $k$열(0-인덱스)의 값이 $\binom{n}{k}$가 되도록 쌓아 올린 표가
+    바로 파스칼의 삼각형이다.
+  </p>
+
+  <figure class="figure">
+    <svg width="540" height="260" viewBox="0 0 540 260" xmlns="http://www.w3.org/2000/svg"
+         font-family="'Noto Sans KR', sans-serif">
+
+      <!-- 배경 행 색칠 -->
+      <rect x="0" y="0" width="540" height="260" fill="#faf8f4" rx="8"/>
+
+      <!-- 연결선: n=1 -->
+      <line x1="270" y1="28" x2="230" y2="78" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="270" y1="28" x2="310" y2="78" stroke="#c7d9f7" stroke-width="1.5"/>
+      <!-- 연결선: n=2 -->
+      <line x1="230" y1="78" x2="190" y2="128" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="230" y1="78" x2="270" y2="128" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="310" y1="78" x2="270" y2="128" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="310" y1="78" x2="350" y2="128" stroke="#c7d9f7" stroke-width="1.5"/>
+      <!-- 연결선: n=3 -->
+      <line x1="190" y1="128" x2="150" y2="178" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="190" y1="128" x2="230" y2="178" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="270" y1="128" x2="230" y2="178" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="270" y1="128" x2="310" y2="178" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="350" y1="128" x2="310" y2="178" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="350" y1="128" x2="390" y2="178" stroke="#c7d9f7" stroke-width="1.5"/>
+      <!-- 연결선: n=4 -->
+      <line x1="150" y1="178" x2="110" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="150" y1="178" x2="190" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="230" y1="178" x2="190" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="230" y1="178" x2="270" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="310" y1="178" x2="270" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="310" y1="178" x2="350" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="390" y1="178" x2="350" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+      <line x1="390" y1="178" x2="430" y2="228" stroke="#c7d9f7" stroke-width="1.5"/>
+
+      <!-- n=0: 1 -->
+      <circle cx="270" cy="28" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="270" y="33" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+
+      <!-- n=1: 1 1 -->
+      <circle cx="230" cy="78" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="230" y="83" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+      <circle cx="310" cy="78" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="310" y="83" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+
+      <!-- n=2: 1 2 1 -->
+      <circle cx="190" cy="128" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="190" y="133" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+      <circle cx="270" cy="128" r="18" fill="#e6f4ec" stroke="#4ab870" stroke-width="2"/>
+      <text x="270" y="133" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">2</text>
+      <circle cx="350" cy="128" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="350" y="133" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+
+      <!-- n=3: 1 3 3 1 -->
+      <circle cx="150" cy="178" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="150" y="183" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+      <circle cx="230" cy="178" r="18" fill="#e6f4ec" stroke="#4ab870" stroke-width="2"/>
+      <text x="230" y="183" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">3</text>
+      <circle cx="310" cy="178" r="18" fill="#e6f4ec" stroke="#4ab870" stroke-width="2"/>
+      <text x="310" y="183" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">3</text>
+      <circle cx="390" cy="178" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="390" y="183" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+
+      <!-- n=4: 1 4 6 4 1 -->
+      <circle cx="110" cy="228" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="110" y="233" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+      <circle cx="190" cy="228" r="18" fill="#e6f4ec" stroke="#4ab870" stroke-width="2"/>
+      <text x="190" y="233" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">4</text>
+      <circle cx="270" cy="228" r="18" fill="#f3eeff" stroke="#9b6de8" stroke-width="2"/>
+      <text x="270" y="233" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">6</text>
+      <circle cx="350" cy="228" r="18" fill="#e6f4ec" stroke="#4ab870" stroke-width="2"/>
+      <text x="350" y="233" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">4</text>
+      <circle cx="430" cy="228" r="18" fill="#e8f1fd" stroke="#4f7fe8" stroke-width="2"/>
+      <text x="430" y="233" text-anchor="middle" font-size="14" fill="#24325b" font-weight="700">1</text>
+
+      <!-- n 레이블 -->
+      <text x="30" y="33"  text-anchor="middle" font-size="12" fill="#94a3b8">n=0</text>
+      <text x="30" y="83"  text-anchor="middle" font-size="12" fill="#94a3b8">n=1</text>
+      <text x="30" y="133" text-anchor="middle" font-size="12" fill="#94a3b8">n=2</text>
+      <text x="30" y="183" text-anchor="middle" font-size="12" fill="#94a3b8">n=3</text>
+      <text x="30" y="233" text-anchor="middle" font-size="12" fill="#94a3b8">n=4</text>
+    </svg>
+    <figcaption>그림 1. 파스칼의 삼각형 — 각 원의 값은 위쪽 두 원의 합이다. 파란 원은 양 끝 $1$, 초록 원은 중간 계수, 보라 원은 중앙값 $\binom{4}{2}=6$.</figcaption>
+  </figure>
+
+  <p>
+    그림에서 보이듯이, 삼각형의 각 숫자는 바로 위 왼쪽과 위 오른쪽 숫자의 합이다.
+    이 성질을 수식으로 표현하면 이항계수의 점화식(recurrence relation)이 된다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 (Pascal's Identity · 파스칼의 항등식)</div>
+    <p>$1 \le k \le n-1$인 정수 $n$, $k$에 대하여,</p>
+    <p class="math">$$\binom{n}{k} = \binom{n-1}{k-1} + \binom{n-1}{k}$$</p>
+  </div>
+
+  <div class="box proof">
+    <div class="box-label">증명 (Proof)</div>
+    <p>$n$개의 원소 중 $k$개를 선택하는 방법을 세는데, 특정 원소 $a$를 기준으로 나눈다.</p>
+    <p>
+      $a$를 선택에 포함시키는 경우에는, 나머지 $n-1$개 중 $k-1$개를 고르면 되므로
+      $\binom{n-1}{k-1}$가지가 있다.
+      반대로 $a$를 선택에서 제외하는 경우에는, 나머지 $n-1$개 중 $k$개를 고르면 되므로
+      $\binom{n-1}{k}$가지가 있다.
+    </p>
+    <p>두 경우는 서로 겹치지 않으므로, 전체 경우의 수는 이 둘의 합이다.</p>
+    <p style="text-align:right;">$\square$</p>
+  </div>
+
+  <p>
+    쉽게 말하면 — 파스칼의 삼각형에서 어떤 수는 항상 "위쪽 두 수의 합"이며,
+    이것은 단순한 패턴이 아니라 선택의 논리에서 필연적으로 도출된다.
+    덕분에 이항계수를 $n!$을 계산하지 않고도 삼각형을 한 행씩 내려가며 구할 수 있다.
+  </p>
+
+  <div class="box example">
+    <div class="box-label">예시 (Example)</div>
+    <p>$(x+y)^4$의 전개:</p>
+    <p class="math">$$
+      (x+y)^4 = x^4 + 4x^3y + 6x^2y^2 + 4xy^3 + y^4
+    $$</p>
+    <p>
+      계수 $1, 4, 6, 4, 1$은 파스칼의 삼각형 4행에서 그대로 읽힌다.
+      특히 $x^2y^2$의 계수 $6 = \binom{4}{2}$는, 네 괄호 중 $x$를 선택할 2개를 고르는 방법의 수다.
+    </p>
+  </div>
+
+  <!-- ④ freshman's dream이 왜 틀렸나 -->
+  <h2>💭 freshman's dream은 얼마나 틀렸나</h2>
+
+  <p>
+    앞에서 본 것처럼, freshman's dream이 성립하려면 $1 \le k \le n-1$인 모든 $k$에 대해 $\binom{n}{k} = 0$이어야 한다.
+    정수나 실수에서는 이 중간 계수들이 사라지지 않으므로, 이 꿈은 이루어지지 않는다.
+  </p>
+  <p>
+    그렇다면 "<span class="em">계수가 0처럼 취급되는</span>" 수 체계가 있다면 어떨까?
+  </p>
+
+  <!-- ⑤ 유한체 -->
+  <h2>🌐 꿈이 실현되는 세계 — 유한체(finite field)</h2>
+
+  <p>
+    소수(prime number) $p$를 생각하자.
+    소수가 아닌 수, 예를 들어 $4$나 $6$으로 나눈 나머지 체계에서는
+    $0$이 아닌 수끼리 곱해서 $0$이 되는 일이 생겨, 우리가 원하는 산술 구조가 갖추어지지 않는다.
+    반면 소수 $p$로 나눈 나머지 체계에서는 $0$이 아닌 모든 원소에 대해 나눗셈이 가능해져,
+    우리가 원하는 체 구조가 성립한다. 이를 <span class="em">유한체(finite field)</span> $\mathbb{F}_p$라 한다.
+  </p>
+
+  <div class="box definition">
+    <div class="box-label">정의 (Finite Field · 유한체)</div>
+    <p>
+      소수 $p$에 대하여, 집합 $\mathbb{F}_p = \{0, 1, 2, \ldots, p-1\}$ 위에
+      덧셈과 곱셈을 각각 $\pmod{p}$로 정의한 구조를 <span class="em">유한체</span>라 한다.
+      예를 들어 $\mathbb{F}_5$에서 $3 + 4 = 2$이고 $3 \times 4 = 2$이다 ($7 \equiv 2$, $12 \equiv 2 \pmod{5}$).
+    </p>
+  </div>
+
+  <p>
+    이제 핵심 관찰을 살펴보자. $1 \le k \le p-1$인 정수 $k$에 대해 $\binom{p}{k}$를 계산하면,
+  </p>
+  <p class="math">$$
+    \binom{p}{k} = \frac{p!}{k!\,(p-k)!} = \frac{p \cdot (p-1)!}{k!\,(p-k)!}
+  $$</p>
+  <p>
+    분자에는 $p$가 인수로 들어 있다. 분모의 $k!\,(p-k)!$는 $1$부터 $p-1$까지의 정수만을 곱한 것이므로
+    소수 $p$를 인수로 갖지 않는다. 따라서 $\binom{p}{k}$는 $p$의 배수다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 (Freshman's Dream · 유한체 버전)</div>
+    <p>소수 $p$에 대하여, $\mathbb{F}_p$ 안에서 임의의 원소 $x$, $y$에 대해</p>
+    <p class="math">$$(x + y)^p = x^p + y^p$$</p>
+    <p>가 성립한다.</p>
+  </div>
+
+  <div class="box proof">
+    <div class="box-label">증명 (Proof)</div>
+    <p>이항정리에 의해</p>
+    <p class="math">$$
+      (x+y)^p = \sum_{k=0}^{p} \binom{p}{k} x^k y^{p-k}
+    $$</p>
+    <p>
+      $1 \le k \le p-1$인 항에서 $p \mid \binom{p}{k}$이므로,
+      $\mathbb{F}_p$ 안에서 이 계수들은 모두 $0$이다.
+      남는 항은 $k=0$인 $y^p$와 $k=p$인 $x^p$뿐이다.
+    </p>
+    <p style="text-align:right;">$\square$</p>
+  </div>
+
+  <p>
+    쉽게 말하면 — $\mathbb{F}_p$에서는 "$p$의 배수는 $0$과 같다"는 규칙 덕분에,
+    이항전개의 중간 항들이 모두 사라지고 양 끝만 남는다.
+    freshman's dream은 일반 실수에서는 오류이지만,
+    유한체 $\mathbb{F}_p$에서는 정확히 성립하는 항등식이 된다.
+  </p>
+
+  <div class="box example">
+    <div class="box-label">예시 (Example) — $\mathbb{F}_5$에서 $(x+y)^5$</div>
+    <p>이항정리에 의해</p>
+    <p class="math">$$
+      (x+y)^5 = x^5 + 5x^4y + 10x^3y^2 + 10x^2y^3 + 5xy^4 + y^5
+    $$</p>
+    <p>
+      계수를 $\pmod{5}$로 줄이면: $5 \equiv 0$, $10 \equiv 0$이므로
+    </p>
+    <p class="math">$$
+      (x+y)^5 \equiv x^5 + y^5 \pmod{5}
+    $$</p>
+    <p>$\mathbb{F}_5$ 안에서 실제로 freshman's dream이 성립한다.</p>
+  </div>
+
+  <div class="box remark">
+    <div class="box-label">비고 (Remark) — 페르마의 소정리와의 연결</div>
+    <p>
+      $\mathbb{F}_p$에서 $(x+y)^p = x^p + y^p$가 성립한다는 사실은
+      페르마의 소정리(Fermat's little theorem)와도 깊이 연결된다.
+      $\mathbb{F}_p$의 모든 원소 $a$에 대해 $a^p = a$가 성립하는데,
+      이는 유한체 이론의 또 다른 중요한 사실이다.
+      두 명제의 정확한 관계는 별도의 글에서 다루어도 좋을 만큼 흥미롭다.
+      freshman's dream은 단순한 초보자의 실수가 아니라,
+      유한체에서 나타나는 중요한 현상을 보여 주는 대표적인 예다.
+    </p>
+  </div>
+
+  <!-- ⑥ 결론 -->
+  <h2>💡 공식의 운명은 세계에 달려 있다</h2>
+
+  <p>
+    결국 freshman's dream이 정수나 실수에서 틀리는 이유는 단순하다.
+    $(x+y)^n$을 전개하면 양 끝 항만 나오는 것이 아니라,
+    이항계수가 붙은 중간항들이 반드시 함께 나타나기 때문이다.
+  </p>
+  <p>
+    그런데 유한체 $\mathbb{F}_p$에서는 바로 그 중간항들의 계수가 $0$이 된다.
+    틀린 공식이 갑자기 참이 되는 것이 아니라, 계산의 세계가 바뀌면서 식의 운명이 바뀌는 것이다.
+  </p>
+  <p>
+    이 점에서 freshman's dream은 단순한 실수가 아니다.
+    오히려 "같은 모양의 식도 어떤 세계에서 계산하느냐에 따라 전혀 다른 진실을 말할 수 있다"는 사실을 보여 주는,
+    매우 아름다운 예다.
+  </p>
+
+  <!-- ⑦ 핵심 요약 -->
+  <div class="summary">
+    <h2>✦ 핵심 요약</h2>
+    <ul>
+      <li>
+        $(x+y)^n$을 전개할 때 $x^k y^{n-k}$의 계수는 $n$개의 괄호 중 $x$를 선택할 $k$개를 고르는 방법의 수,
+        즉 $\dbinom{n}{k} = \dfrac{n!}{k!\,(n-k)!}$이다.
+      </li>
+      <li>
+        파스칼의 항등식 $\dbinom{n}{k} = \dbinom{n-1}{k-1} + \dbinom{n-1}{k}$은
+        선택 논거에서 직접 증명되며, 파스칼의 삼각형의 "위 두 수의 합" 규칙과 동치다.
+      </li>
+      <li>
+        freshman's dream $(x+y)^n = x^n + y^n$은 일반 실수에서 틀렸지만,
+        소수 $p$에 대한 유한체 $\mathbb{F}_p$ 안에서는 $1 \le k \le p-1$인 모든 이항계수가 $p$의 배수이므로
+        $(x+y)^p = x^p + y^p$가 정확히 성립한다.
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <p>이항정리 · 파스칼의 삼각형 · 유한체 | 수학 블로그</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+<script>
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$',  right: '$',  display: false}
+    ],
+    throwOnError: false
+  });
+</script>
+</body>
+</html>

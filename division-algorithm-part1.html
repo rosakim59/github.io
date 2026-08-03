@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2에서는 참이고 4에서는 거짓인 이유 — 나눗셈 정리의 관점</title>
+
+  <!-- Google Fonts: Noto Sans KR (부제·캡션·질문 박스용) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap">
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <!-- KaTeX JS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });"></script>
+
+  <style>
+    :root {
+      --primary: #2d3561;
+      --accent:  #5b8dee;
+      --bg:      #f7f8fc;
+      --card:    #ffffff;
+      --text:    #2c2c3a;
+      --muted:   #6b7280;
+      --border:  #e2e8f0;
+
+      --pastel-def:    #eaf6ee;
+      --pastel-thm:    #e8f1fd;
+      --pastel-proof:  #f3eeff;
+      --pastel-ex:     #fff4e6;
+      --pastel-remark: #f1f5f9;
+      --pastel-sum:    #e8f7f7;
+
+      --border-def:    #52c27a;
+      --border-thm:    #5b8dee;
+      --border-proof:  #9b6de8;
+      --border-ex:     #f4963a;
+      --border-remark: #94a3b8;
+      --border-sum:    #2db3b3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Nanum Myeongjo', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      font-size: 17px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2d3561 0%, #3d5a99 100%);
+      color: white;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      font-size: 1rem;
+      opacity: 0.82;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+    }
+    header .meta {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      opacity: 0.55;
+      letter-spacing: 0.05em;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 3rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin: 2.8rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2.5px solid var(--accent);
+    }
+
+    p { margin-bottom: 1.2rem; }
+    ul, ol { padding-left: 1.6rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.4rem; }
+
+    .box {
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    .box.definition { border-color: var(--border-def);    background: var(--pastel-def); }
+    .box.theorem    { border-color: var(--border-thm);    background: var(--pastel-thm); }
+    .box.proof      { border-color: var(--border-proof);  background: var(--pastel-proof); }
+    .box.example    { border-color: var(--border-ex);     background: var(--pastel-ex); }
+    .box.remark     { border-color: var(--border-remark); background: var(--pastel-remark); }
+
+    .question-box {
+      border-left: 4px solid #f0c040;
+      background: #fff8e1;
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+    }
+
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      opacity: 0.6;
+    }
+
+    .figure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .figure figcaption {
+      margin-top: 0.8rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+    }
+
+    .summary {
+      background: var(--pastel-sum);
+      border: 1.5px solid var(--border-sum);
+      border-radius: 10px;
+      padding: 1.6rem 2rem;
+      margin-top: 2.8rem;
+    }
+    .summary h2 {
+      color: var(--primary);
+      border-bottom-color: var(--border-sum);
+      margin-top: 0;
+    }
+    .summary ul li::marker { color: var(--border-ex); }
+
+    .katex-display { margin: 1.5rem 0; overflow-x: auto; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.83rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    .next-post {
+      background: var(--pastel-remark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem 1.6rem;
+      margin-top: 2.2rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.95rem;
+      color: var(--primary);
+    }
+    .next-post strong { color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔢 2에서는 참이고 4에서는 거짓인 이유</h1>
+  <p class="subtitle">나눗셈 정리의 관점에서 본 "자명한" 명제의 증명</p>
+  <p class="meta">나눗셈 정리 시리즈 (1/2)</p>
+</header>
+
+<div class="container">
+
+  <!-- ① 도입 -->
+  <h2>🎯 같은 모양, 다른 진리값</h2>
+
+  <p>
+    $\sqrt{2}$가 무리수임을 증명할 때 자주 쓰는 보조 명제가 있다.
+  </p>
+
+  <div class="question-box">
+    "$p^2$이 짝수이면, $p$도 짝수인가?"
+  </div>
+
+  <p>
+    대부분의 교재에서는 이 명제를 별 설명 없이 지나간다.
+    얼핏 보면 정말 자명해 보인다.
+    그런데 여기서 $2$를 $4$로 바꾸면 어떨까?
+  </p>
+
+  <div class="question-box">
+    "$p^2$이 $4$의 배수이면, $p$도 $4$의 배수인가?"
+  </div>
+
+  <p>
+    이번에는 거짓이다.
+    $p = 2$만 넣어도 $p^2 = 4$는 $4$의 배수이지만, $2$는 $4$의 배수가 아니다.
+    같은 모양의 문장인데 왜 하나는 참이고 하나는 거짓일까?
+    이 차이를 가장 분명하게 보여 주는 도구가 바로 <strong>나눗셈 정리</strong>(Division Algorithm)이다.
+  </p>
+
+
+  <!-- ② 나눗셈 정리 -->
+  <h2>⚙️ 모든 정수를 분류하는 기계</h2>
+
+  <p>
+    정수를 양의 정수 $m$으로 나누면, 나머지는 정확히 $0, 1, \ldots, m-1$ 중 하나이다.
+    이 사실은 얼핏 당연해 보이지만, 정수론의 많은 논증이 바로 이 분류 원리에 기대고 있다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 — 나눗셈 정리 (Division Algorithm)</div>
+    <p>
+      임의의 정수 $a$와 양의 정수 $m$에 대하여, 다음을 만족하는 정수 $q$와 $r$이 <strong>유일하게</strong> 존재한다:
+    </p>
+    $$a = mq + r, \quad 0 \le r \le m - 1.$$
+    <p>
+      쉽게 말하면 — 어떤 정수든 $m$으로 나누면 나머지가 $0$부터 $m-1$ 사이의 값으로 딱 하나 정해진다는 뜻이다.
+      특히, 정수 전체는 나머지에 따라 정확히 $m$개의 부류(나머지 클래스)로 빠짐없이 분할된다.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <svg width="620" height="180" viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- m=2 -->
+      <text x="310" y="22" text-anchor="middle" font-size="15" fill="#2d3561" font-weight="bold">m = 2일 때: 모든 정수는 짝수 또는 홀수</text>
+
+      <rect x="40" y="40" width="250" height="55" rx="10" fill="#e8f1fd" stroke="#5b8dee" stroke-width="2"/>
+      <text x="165" y="60" text-anchor="middle" font-size="13" fill="#5b8dee" font-weight="bold">나머지 0 (짝수)</text>
+      <text x="165" y="80" text-anchor="middle" font-size="14" fill="#2d3561">… −4, −2, 0, 2, 4, 6, …</text>
+
+      <rect x="330" y="40" width="250" height="55" rx="10" fill="#f3eeff" stroke="#9b6de8" stroke-width="2"/>
+      <text x="455" y="60" text-anchor="middle" font-size="13" fill="#9b6de8" font-weight="bold">나머지 1 (홀수)</text>
+      <text x="455" y="80" text-anchor="middle" font-size="14" fill="#2d3561">… −3, −1, 1, 3, 5, 7, …</text>
+
+      <!-- m=4 -->
+      <text x="310" y="122" text-anchor="middle" font-size="15" fill="#2d3561" font-weight="bold">m = 4일 때: 모든 정수는 4개의 부류</text>
+
+      <rect x="10" y="138" width="138" height="34" rx="8" fill="#eaf6ee" stroke="#52c27a" stroke-width="1.5"/>
+      <text x="79" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 0: 0, 4, 8, …</text>
+
+      <rect x="160" y="138" width="138" height="34" rx="8" fill="#e8f1fd" stroke="#5b8dee" stroke-width="1.5"/>
+      <text x="229" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 1: 1, 5, 9, …</text>
+
+      <rect x="310" y="138" width="138" height="34" rx="8" fill="#fff4e6" stroke="#f4963a" stroke-width="1.5"/>
+      <text x="379" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 2: 2, 6, 10, …</text>
+
+      <rect x="460" y="138" width="148" height="34" rx="8" fill="#f3eeff" stroke="#9b6de8" stroke-width="1.5"/>
+      <text x="534" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 3: 3, 7, 11, …</text>
+    </svg>
+    <figcaption>그림 1. 나눗셈 정리에 의한 정수의 분류. $m = 2$이면 2개, $m = 4$이면 4개의 나머지 클래스로 분할된다.</figcaption>
+  </figure>
+
+
+  <!-- ③ m=2 증명 -->
+  <h2>🔍 나머지 분류로 증명하기</h2>
+
+  <p>
+    이제 나눗셈 정리를 도구로 삼아, "$p^2$이 짝수이면 $p$도 짝수"를 엄밀하게 증명해 보자.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">명제</div>
+    <p>
+      정수 $p$에 대하여, $p^2$이 $2$의 배수이면 $p$는 $2$의 배수이다.
+    </p>
+  </div>
+
+  <div class="box proof">
+    <div class="box-label">증명 (Proof)</div>
+    <p>
+      나눗셈 정리에 의하여 $p$는 다음 두 가지 중 정확히 하나이다:
+    </p>
+    $$p = 2k \quad \text{또는} \quad p = 2k + 1 \quad (k \in \mathbb{Z}).$$
+    <p>
+      각 경우에 $p^2$을 계산한다.
+    </p>
+    <ul>
+      <li>$p = 2k$이면: $p^2 = 4k^2 = 2(2k^2)$. 짝수이다. ✓</li>
+      <li>$p = 2k+1$이면: $p^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$. 홀수이다. ✗</li>
+    </ul>
+    <p>
+      따라서 $p^2$이 짝수가 되려면 반드시 $p = 2k$, 즉 $p$가 짝수여야 한다.
+    </p>
+    <p style="text-align:right;">$\square$</p>
+  </div>
+
+  <p>
+    핵심은 나눗셈 정리가 보장하는 <strong>완전한 경우 분할</strong>이다.
+    $p$가 될 수 있는 모든 가능성을 빠짐없이 나열하고(짝수 아니면 홀수),
+    각 경우에서 $p^2$의 짝홀성을 직접 계산한 것이다.
+    "자명하다"고 넘어간 교재는 바로 이 경우 분할 단계를 생략한 셈이다.
+  </p>
+
+
+  <!-- ④ m=4 반례 -->
+  <h2>💥 $4$의 배수에서 논리가 무너지는 이유</h2>
+
+  <p>
+    같은 방법을 $m = 4$에 적용해 보면, 유비가 왜 실패하는지 즉시 드러난다.
+  </p>
+
+  <div class="box proof">
+    <div class="box-label">분석 (Analysis)</div>
+    <p>
+      나눗셈 정리에 의하여 $p$는 다음 네 가지 중 하나이다:
+    </p>
+    $$p = 4k, \quad 4k+1, \quad 4k+2, \quad 4k+3.$$
+    <p>
+      각 경우에 $p^2$을 $4$로 나눈 나머지를 계산한다:
+    </p>
+    <ul>
+      <li>$p = 4k$: &ensp; $p^2 = 16k^2 = 4(4k^2)$. &ensp; 나머지 $0$. ✓</li>
+      <li>$p = 4k+1$: &ensp; $p^2 = 16k^2 + 8k + 1 = 4(4k^2+2k) + 1$. &ensp; 나머지 $1$.</li>
+      <li>$p = 4k+2$: &ensp; $p^2 = 16k^2 + 16k + 4 = 4(4k^2+4k+1)$. &ensp; 나머지 $0$. ✓</li>
+      <li>$p = 4k+3$: &ensp; $p^2 = 16k^2 + 24k + 9 = 4(4k^2+6k+2) + 1$. &ensp; 나머지 $1$.</li>
+    </ul>
+    <p>
+      $p^2$이 $4$의 배수(나머지 $0$)가 되는 경우는 $p = 4k$ <strong>뿐만 아니라</strong> $p = 4k+2$도 포함된다.
+      $p = 4k+2$는 $4$의 배수가 아니다 — $p = 2$가 가장 간단한 반례이다.
+    </p>
+  </div>
+
+
+  <!-- ⑤ 왜 2에서는 되고 4에서는 안 되는가 -->
+  <h2>🧩 왜 $2$에서는 되고 $4$에서는 안 되는가</h2>
+
+  <p>
+    여기까지는 나머지 계산만으로 왜 $2$에서는 성립하고 $4$에서는 실패하는지 직접 확인한 것이다.
+    $m = 2$일 때 홀수($2k+1$)의 제곱은 다시 홀수이므로,
+    "$p^2$이 짝수 → $p$도 짝수"가 성립한다.
+    반면 $m = 4$일 때 나머지 $2$인 수($4k+2$)의 제곱은 나머지가 $0$으로 돌아오므로,
+    "$p^2$이 $4$의 배수 → $p$도 $4$의 배수"는 성립하지 않는다.
+  </p>
+
+  <p>
+    이 차이는 나머지 계산으로 직접 확인할 수 있을 뿐 아니라, 소수의 곱셈적 성질과도 연결된다.
+    소수 $p$에 대해서는 "$p$가 곱 $ab$를 나누면, $p$가 $a$ 또는 $b$를 나눈다"가 성립한다.
+    $m = 2$는 소수이므로 이 성질이 적용되지만,
+    $4 = 2^2$처럼 소수의 제곱이 끼어 있으면 이런 성질은 더 이상 유지되지 않는다.
+  </p>
+
+  <div class="box remark">
+    <div class="box-label">비고 (Remark)</div>
+    <p>
+      조금 더 일반적으로 말하면, "$p^2$이 $m$의 배수이면 $p$도 $m$의 배수"는
+      $m$이 어떤 소수의 제곱으로도 나누어지지 않을 때 성립한다.
+      이런 수를 <strong>제곱인수가 없는 수</strong>(squarefree)라고 부른다.
+      예컨대 $m = 2, 3, 6, 10, \ldots$에서는 이 성질이 성립하고,
+      $m = 4, 8, 9, 12, \ldots$처럼 소수의 제곱이 들어 있는 경우에는 일반적으로 성립하지 않는다.
+    </p>
+  </div>
+
+
+  <!-- ⑥ 핵심 요약 -->
+  <div class="summary">
+    <h2>✦ 핵심 요약</h2>
+    <ul>
+      <li><strong>나눗셈 정리</strong>는 정수를 $m$개의 나머지 클래스로 완전 분류하는 도구이다.</li>
+      <li>"$p^2$이 짝수이면 $p$도 짝수"의 <strong>엄밀한 증명</strong>은 $p$를 $2k$ 또는 $2k+1$로 나누어 각 경우를 검사하는 것이다. 이 분류 자체가 나눗셈 정리에 의해 보장된다.</li>
+      <li>"$p^2$이 $4$의 배수이면 $p$도 $4$의 배수"는 <strong>거짓</strong>이다 ($p = 2$가 반례). 나머지 분류를 해 보면 $p = 4k+2$도 $p^2$을 $4$의 배수로 만든다.</li>
+      <li>나머지 계산만으로도 $m = 2$에서는 명제가 성립하고 $m = 4$에서는 실패함을 직접 확인할 수 있다.</li>
+      <li>그 배후에는 소수의 곱셈적 성질이 있으며, 소수의 제곱이 끼어 있으면 이런 성질은 유지되지 않는다.</li>
+    </ul>
+  </div>
+
+  <!-- 다음 글 안내 -->
+  <div class="next-post">
+    <strong>다음 글 →</strong> 이번 글에서는 나눗셈 정리가 왜 "자명한 명제의 증명"에 필요한지 보았다.
+    다음 글에서는 같은 원리가 순환소수와 다항식의 나눗셈으로 어떻게 확장되는지 살펴본다.
+  </div>
+
+</div>
+
+<footer>
+  <p>같은 모양의 명제가 $2$에서는 참이고 $4$에서는 거짓인 이유는, 나눗셈 정리가 각 경우를 빠짐없이 드러내 주기 때문이다.<br>
+  나눗셈 정리는 단지 몫과 나머지를 구하는 규칙이 아니라, 가능한 경우를 분류하고 검토하게 하는 원리이다.</p>
+</footer>
+
+</body>
+</html>
