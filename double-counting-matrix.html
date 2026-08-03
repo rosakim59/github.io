@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>같은 표를 두 번 세기 — 행과 열에서 나오는 조합적 항등식</title>
+
+  <!-- Google Fonts: Noto Sans KR (부제·캡션용) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500&display=swap">
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <!-- KaTeX JS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });"></script>
+
+  <style>
+    :root {
+      --primary: #2d3561;
+      --accent:  #5b8dee;
+      --bg:      #f7f8fc;
+      --card:    #ffffff;
+      --text:    #2c2c3a;
+      --muted:   #6b7280;
+      --border:  #e2e8f0;
+
+      --pastel-def:    #eaf6ee;
+      --pastel-thm:    #e8f1fd;
+      --pastel-proof:  #f3eeff;
+      --pastel-ex:     #fff4e6;
+      --pastel-remark: #f1f5f9;
+      --pastel-sum:    #e8f7f7;
+
+      --border-def:    #52c27a;
+      --border-thm:    #5b8dee;
+      --border-proof:  #9b6de8;
+      --border-ex:     #f4963a;
+      --border-remark: #94a3b8;
+      --border-sum:    #2db3b3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Nanum Myeongjo', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      font-size: 17px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2d3561 0%, #3d5a99 100%);
+      color: white;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      font-size: 1rem;
+      opacity: 0.82;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 3rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin: 2.8rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2.5px solid var(--accent);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin: 1.8rem 0 0.5rem;
+    }
+
+    p { margin-bottom: 1.2rem; }
+
+    ul, ol { padding-left: 1.6rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.4rem; }
+
+    .box {
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    .box.definition { border-color: var(--border-def);    background: var(--pastel-def); }
+    .box.theorem    { border-color: var(--border-thm);    background: var(--pastel-thm); }
+    .box.proof      { border-color: var(--border-proof);  background: var(--pastel-proof); }
+    .box.example    { border-color: var(--border-ex);     background: var(--pastel-ex); }
+    .box.remark     { border-color: var(--border-remark); background: var(--pastel-remark); }
+
+    .question-box {
+      border-left: 4px solid #f0c040;
+      background: #fff8e1;
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 500;
+      font-size: 1.05rem;
+    }
+
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      opacity: 0.6;
+    }
+
+    .figure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .figure figcaption {
+      margin-top: 0.8rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 400;
+    }
+
+    .summary {
+      background: var(--pastel-sum);
+      border: 1.5px solid var(--border-sum);
+      border-radius: 10px;
+      padding: 1.6rem 2rem;
+      margin-top: 2.8rem;
+    }
+    .summary h2 {
+      color: var(--primary);
+      border-bottom-color: var(--border-sum);
+      margin-top: 0;
+    }
+    .summary ul li::marker { color: var(--border-ex); }
+
+    .katex-display { margin: 1.5rem 0; overflow-x: auto; }
+
+    footer {
+      text-align: left;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.83rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>같은 표를 두 번 세기</h1>
+  <p class="subtitle">행과 열에서 나오는 조합적 항등식</p>
+</header>
+
+<div class="container">
+
+  <!-- ① 도입 -->
+  <h2>🔢 하나의 표, 두 가지 합산</h2>
+
+  <p>
+    조합론에서 항등식을 증명하는 대표적인 방법 중 하나가 <strong>이중 계수(double counting)</strong>이다.
+    같은 대상을 두 가지 방식으로 세면, 두 식이 같다는 사실이 자연스럽게 따라온다.
+    그 두 방식을 가장 또렷하게 보여 주는 장치가 바로 0-1 행렬이다.
+  </p>
+
+  <div class="question-box">
+    순서쌍 $(x,y)$를 0과 1로 적어 하나의 표를 만들고, 그것을 행으로도 열로도 더해 보면 무엇이 나올까?
+  </div>
+
+  <p>
+    우리가 세고 싶은 개수는 그 표 전체의 1의 개수가 되고,
+    그 총합은 행으로 먼저 세어도 같고 열로 먼저 세어도 같다.
+    이 자명한 사실이 많은 조합적 항등식의 출발점이 된다.
+  </p>
+
+  <!-- ② 순서쌍과 0-1 행렬 — 일반 원리 -->
+  <h2>📐 순서쌍에서 0-1 행렬로</h2>
+
+  <p>
+    집합 $A$, $B$, 그리고 관계 $R \subseteq A \times B$가 주어졌다고 하자.
+    우리가 세고 싶은 것은 순서쌍의 집합
+  </p>
+
+  $$T = \{(x, y) \mid x \in A,\; y \in B,\; x \mathrel{R} y\}$$
+
+  <p>의 크기 $|T|$이다.</p>
+
+  <p>
+    $A = \{x_1, \ldots, x_m\}$, $B = \{y_1, \ldots, y_n\}$으로 놓으면,
+    $m \times n$ 행렬 $M$을 다음과 같이 만들 수 있다.
+  </p>
+
+  $$M_{ij} = \begin{cases} 1 & \text{if } x_i \mathrel{R} y_j, \\ 0 & \text{otherwise.}\end{cases}$$
+
+  <p>
+    순서쌍 $(x_i, y_j)$가 조건을 만족하면 1, 아니면 0으로 적는 것이다.
+    그러면 $|T|$는 이 행렬의 전체 1의 개수이고,
+    이 총합을 두 가지 순서로 계산할 수 있다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">원리 (Principle)</div>
+    <p><strong>행 합산 우선 (Row-sum first)</strong>:</p>
+    $$|T| = \sum_{i=1}^{m} \left(\sum_{j=1}^{n} M_{ij}\right) = \sum_{x \in A} |\{y \in B : x \mathrel{R} y\}|$$
+    <p><strong>열 합산 우선 (Column-sum first)</strong>:</p>
+    $$|T| = \sum_{j=1}^{n} \left(\sum_{i=1}^{m} M_{ij}\right) = \sum_{y \in B} |\{x \in A : x \mathrel{R} y\}|$$
+    <p>두 식은 같은 총합이므로 등식이 성립한다.</p>
+  </div>
+
+  <p>
+    즉, 행렬 전체의 1의 개수는 행별 1의 개수의 합으로 세어도 같고,
+    열별 1의 개수의 합으로 세어도 같다.
+    각 행의 합과 각 열의 합이 조합적 의미를 가질 때, 항등식이 탄생한다.
+  </p>
+
+  <!-- SVG 삽화: 행렬 관점 -->
+  <figure class="figure">
+    <svg width="520" height="300" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- 행렬 격자 -->
+      <rect x="100" y="50" width="280" height="200" fill="none" stroke="#e2e8f0" stroke-width="1.5" rx="4"/>
+      <line x1="100" y1="100" x2="380" y2="100" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="100" y1="150" x2="380" y2="150" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="100" y1="200" x2="380" y2="200" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="170" y1="50" x2="170" y2="250" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="240" y1="50" x2="240" y2="250" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="310" y1="50" x2="310" y2="250" stroke="#e2e8f0" stroke-width="1"/>
+
+      <!-- 행렬 항목 -->
+      <text x="135" y="82" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="205" y="82" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="275" y="82" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="345" y="82" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+
+      <text x="135" y="132" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="205" y="132" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="275" y="132" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="345" y="132" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+
+      <text x="135" y="182" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="205" y="182" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="275" y="182" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="345" y="182" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+
+      <text x="135" y="232" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="205" y="232" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="275" y="232" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="345" y="232" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+
+      <!-- 행·열 라벨 -->
+      <text x="85" y="82" text-anchor="end" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">x&#x2081;</text>
+      <text x="85" y="132" text-anchor="end" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">x&#x2082;</text>
+      <text x="85" y="182" text-anchor="end" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">x&#x2083;</text>
+      <text x="85" y="232" text-anchor="end" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">x&#x2084;</text>
+      <text x="135" y="42" text-anchor="middle" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">y&#x2081;</text>
+      <text x="205" y="42" text-anchor="middle" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">y&#x2082;</text>
+      <text x="275" y="42" text-anchor="middle" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">y&#x2083;</text>
+      <text x="345" y="42" text-anchor="middle" font-size="13" fill="#2d3561" font-family="Noto Sans KR, sans-serif">y&#x2084;</text>
+
+      <!-- 행 합 -->
+      <text x="400" y="82" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">3</text>
+      <text x="400" y="132" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">2</text>
+      <text x="400" y="182" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">3</text>
+      <text x="400" y="232" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">2</text>
+
+      <!-- 열 합 -->
+      <text x="135" y="275" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">2</text>
+      <text x="205" y="275" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">2</text>
+      <text x="275" y="275" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">3</text>
+      <text x="345" y="275" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">3</text>
+
+      <!-- 라벨 -->
+      <text x="430" y="155" text-anchor="start" font-size="12" fill="#f4963a" font-family="Noto Sans KR, sans-serif">행의 합</text>
+      <text x="240" y="295" text-anchor="middle" font-size="12" fill="#52c27a" font-family="Noto Sans KR, sans-serif">열의 합</text>
+      <text x="470" y="275" text-anchor="middle" font-size="15" fill="#2d3561" font-weight="bold">= 10</text>
+    </svg>
+    <figcaption>그림 1. 0-1 행렬의 행 합의 합 = 열 합의 합 = 전체 1의 개수</figcaption>
+  </figure>
+
+  <!-- ③ 핵심 예시 -->
+  <h2>🧩 핵심 예시: $(r+1)\binom{n}{r+1} = n\binom{n-1}{r}$</h2>
+
+  <p>
+    $n$-원소 집합 $S$가 주어졌을 때, 다음 순서쌍의 집합을 생각하자.
+  </p>
+
+  $$T = \{(x, A) \mid x \in A,\; A \subseteq S,\; |A| = r+1\}$$
+
+  <p>
+    여기서 $A$는 $S$의 $(r+1)$-원소 부분집합, 즉 원소를 $r+1$개 가진 부분집합이고,
+    $x$는 $A$의 원소이다.
+  </p>
+
+  <p>
+    이제 이것을 0-1 행렬로 나타내자.
+    행은 $S$의 원소 $x_1, \ldots, x_n$이고,
+    열은 $(r+1)$-원소 부분집합 $A_1, \ldots, A_{\binom{n}{r+1}}$이다.
+    그리고 $x_i \in A_j$이면 1, 아니면 0으로 적는다.
+  </p>
+
+  <div class="box proof">
+    <div class="box-label">증명 (Proof)</div>
+    <p>
+      <strong>열 합산 우선</strong>: 각 열은 하나의 $(r+1)$-부분집합 $A$에 대응한다.
+      $A$의 원소가 $r+1$개이므로 각 열의 합은 $r+1$이다.
+      열이 $\binom{n}{r+1}$개이므로
+    </p>
+    $$|T| = \sum_{\substack{A \subseteq S \\ |A|=r+1}} |A| = (r+1)\binom{n}{r+1}.$$
+    <p>
+      <strong>행 합산 우선</strong>: 각 행은 $S$의 한 원소 $x$에 대응한다.
+      $x$를 포함하는 $(r+1)$-부분집합의 개수는,
+      $x$를 미리 선택한 뒤 나머지 $r$개를 $S \setminus \{x\}$의 $n-1$개에서 고르는 것이므로 $\binom{n-1}{r}$이다.
+      행이 $n$개이므로
+    </p>
+    $$|T| = \sum_{x \in S} \binom{n-1}{r} = n\binom{n-1}{r}.$$
+    <p>따라서 $(r+1)\binom{n}{r+1} = n\binom{n-1}{r}$이 성립한다.</p>
+    <p style="text-align:right;">$\square$</p>
+  </div>
+
+  <!-- SVG: 구체적 예시 n=4, r+1=3 -->
+  <figure class="figure">
+    <svg width="540" height="300" viewBox="0 0 540 300" xmlns="http://www.w3.org/2000/svg">
+      <!-- 헤더 -->
+      <text x="250" y="25" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold" font-family="Noto Sans KR, sans-serif">S = {1, 2, 3, 4},  r+1 = 3  (3-원소 부분집합)</text>
+
+      <!-- 열 라벨: 3-부분집합 -->
+      <text x="160" y="60" text-anchor="middle" font-size="12" fill="#2d3561" font-family="Noto Sans KR, sans-serif">{1,2,3}</text>
+      <text x="240" y="60" text-anchor="middle" font-size="12" fill="#2d3561" font-family="Noto Sans KR, sans-serif">{1,2,4}</text>
+      <text x="320" y="60" text-anchor="middle" font-size="12" fill="#2d3561" font-family="Noto Sans KR, sans-serif">{1,3,4}</text>
+      <text x="400" y="60" text-anchor="middle" font-size="12" fill="#2d3561" font-family="Noto Sans KR, sans-serif">{2,3,4}</text>
+
+      <!-- 행 라벨 -->
+      <text x="85" y="100" text-anchor="end" font-size="14" fill="#2d3561">x = 1</text>
+      <text x="85" y="140" text-anchor="end" font-size="14" fill="#2d3561">x = 2</text>
+      <text x="85" y="180" text-anchor="end" font-size="14" fill="#2d3561">x = 3</text>
+      <text x="85" y="220" text-anchor="end" font-size="14" fill="#2d3561">x = 4</text>
+
+      <!-- 격자 -->
+      <rect x="110" y="70" width="330" height="170" fill="none" stroke="#e2e8f0" stroke-width="1.5" rx="4"/>
+      <line x1="192" y1="70" x2="192" y2="240" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="274" y1="70" x2="274" y2="240" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="356" y1="70" x2="356" y2="240" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="110" y1="115" x2="440" y2="115" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="110" y1="157" x2="440" y2="157" stroke="#e2e8f0" stroke-width="1"/>
+      <line x1="110" y1="199" x2="440" y2="199" stroke="#e2e8f0" stroke-width="1"/>
+
+      <!-- 항목들: 1행 (x=1) -->
+      <text x="160" y="100" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="240" y="100" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="320" y="100" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="400" y="100" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+
+      <!-- 2행 (x=2) -->
+      <text x="160" y="140" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="240" y="140" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="320" y="140" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="400" y="140" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+
+      <!-- 3행 (x=3) -->
+      <text x="160" y="180" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="240" y="180" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="320" y="180" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="400" y="180" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+
+      <!-- 4행 (x=4) -->
+      <text x="160" y="220" text-anchor="middle" font-size="16" fill="#94a3b8">0</text>
+      <text x="240" y="220" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="320" y="220" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+      <text x="400" y="220" text-anchor="middle" font-size="16" fill="#5b8dee" font-weight="bold">1</text>
+
+      <!-- 열 합 (아래) -->
+      <text x="160" y="260" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">3</text>
+      <text x="240" y="260" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">3</text>
+      <text x="320" y="260" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">3</text>
+      <text x="400" y="260" text-anchor="middle" font-size="14" fill="#52c27a" font-weight="bold">3</text>
+
+      <!-- 행 합 (오른쪽) -->
+      <text x="458" y="100" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">3</text>
+      <text x="458" y="140" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">3</text>
+      <text x="458" y="180" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">3</text>
+      <text x="458" y="220" text-anchor="start" font-size="14" fill="#f4963a" font-weight="bold">3</text>
+
+      <!-- 행 합 라벨 -->
+      <text x="490" y="155" text-anchor="start" font-size="11" fill="#f4963a" font-family="Noto Sans KR, sans-serif">행의 합</text>
+      <text x="490" y="170" text-anchor="start" font-size="11" fill="#f4963a" font-family="Noto Sans KR, sans-serif">= C(3,2) = 3</text>
+
+      <!-- 열 합 라벨 -->
+      <text x="275" y="282" text-anchor="middle" font-size="11" fill="#52c27a" font-family="Noto Sans KR, sans-serif">열의 합 = 3 = r+1</text>
+    </svg>
+    <figcaption>그림 2. $n=4$, $r+1=3$일 때의 소속 행렬. 행 합의 합 $= 4 \times 3 = 12$, 열 합의 합 $= 4 \times 3 = 12$</figcaption>
+  </figure>
+
+  <div class="box remark">
+    <div class="box-label">비고 (Remark)</div>
+    <p>
+      이 행렬에서 각 열의 합이 모두 $r+1 = 3$으로 일정하고,
+      각 행의 합이 모두 $\binom{n-1}{r} = \binom{3}{2} = 3$으로 일정하다는 점을 눈여겨보자.
+      행의 합이 상수이고 열의 합도 상수인 특수한 경우이므로,
+      총합은 (행의 수) $\times$ (행의 합) = (열의 수) $\times$ (열의 합)이 된다.
+    </p>
+  </div>
+
+  <!-- ④ 왜 이 방법이 강력한가 -->
+  <h2>💡 왜 이 방법이 강력한가</h2>
+
+  <p>
+    이중 계수가 강력한 이유는 계산보다 먼저 <strong>문제의 대상을 정확히 세우게 하기</strong> 때문이다.
+    대수적 증명에서는 이항계수를 계승으로 풀어쓰고 약분하는 과정이 필요하지만,
+    이중 계수에서는 무엇을 세고 있는지만 분명히 하면 충분하다.
+  </p>
+
+  <div class="box example">
+    <div class="box-label">방법 (Method)</div>
+    <p><strong>1단계</strong>: 증명하고 싶은 항등식의 양변이 각각 "무엇의 개수"인지 파악한다.</p>
+    <p><strong>2단계</strong>: 양변이 같은 순서쌍 집합 $T$의 크기를 서로 다른 순서로 합산한 결과임을 보인다.</p>
+    <p><strong>3단계</strong>: 0-1 행렬을 그려 보면, 각 행의 합과 각 열의 합이 조합적 의미를 갖는지 확인할 수 있다.</p>
+  </div>
+
+  <!-- ⑤ 보충 예시: 반데르몬드 항등식 -->
+  <h2>📎 보충: 반데르몬드(Vandermonde) 항등식</h2>
+
+  <p>
+    이중 계수는 0-1 행렬의 행·열 합산에만 머물지 않는다.
+    같은 집합을 두 방식으로 분류하여 세는 것도 넓은 의미의 이중 계수이며,
+    반데르몬드 항등식은 그 좋은 예이다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 (Theorem)</div>
+    <p>음이 아닌 정수 $m$, $n$, $r$에 대해</p>
+    $$\binom{m+n}{r} = \sum_{k=0}^{r} \binom{m}{k}\binom{n}{r-k}.$$
+  </div>
+
+  <div class="box proof">
+    <div class="box-label">증명 (Proof)</div>
+    <p>
+      $m$-원소 집합 $X$와 $n$-원소 집합 $Y$ ($X \cap Y = \varnothing$)를 준비하자.
+      $X \cup Y$에서 $r$-부분집합 $C$를 고르면 $|C| = r$이다.
+    </p>
+    <p>
+      <strong>직접 세기</strong>: $C$는 $(m+n)$-원소 집합의 $r$-부분집합이므로 $\binom{m+n}{r}$개이다.
+    </p>
+    <p>
+      <strong>$|C \cap X| = k$로 분류</strong>: $X$에서 $k$개, $Y$에서 $r-k$개를 고르는 경우의 수가
+      $\binom{m}{k}\binom{n}{r-k}$이므로,
+      $k$를 $0$부터 $r$까지 합산하면 $\sum_{k=0}^{r}\binom{m}{k}\binom{n}{r-k}$이다.
+    </p>
+    <p style="text-align:right;">$\square$</p>
+  </div>
+
+  <p>
+    다만 이 예시는 앞의 예시처럼 하나의 0-1 행렬을 행과 열로 합산하는 형태라기보다,
+    같은 집합을 두 방식으로 분류하여 세는 예에 가깝다.
+    행렬 관점이 이중 계수의 전부는 아니지만,
+    그것이 적용되는 상황에서는 무엇을 세고 있는지를 가장 눈에 보이게 드러내 준다.
+  </p>
+
+  <!-- ⑥ 핵심 요약 -->
+  <div class="summary">
+    <h2>✦ 핵심 요약</h2>
+    <ul>
+      <li>순서쌍 $(x, y)$가 조건을 만족하면 1, 아니면 0으로 적어 0-1 행렬을 만든다.</li>
+      <li>행렬 전체의 1의 개수는 <strong>행별 합의 합</strong>으로 세어도 같고, <strong>열별 합의 합</strong>으로 세어도 같다.</li>
+      <li>각 행의 합과 각 열의 합에 조합적 의미를 부여하면, 대수적 조작 없이 항등식이 얻어진다.</li>
+      <li>$(r+1)\binom{n}{r+1} = n\binom{n-1}{r}$은 소속 행렬에서 행 합산과 열 합산을 비교한 전형적인 예이다.</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <p>이중 계수의 핵심은 복잡한 계산이 아니라, 같은 대상을 어떤 구조 속에 놓고 보느냐에 있다.
+  순서쌍의 집합을 0-1 행렬로 나타내면, 행과 열을 따라 세는 일만으로도 항등식이 자연스럽게 드러난다.</p>
+</footer>
+
+</body>
+</html>
