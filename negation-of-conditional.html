@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>조건문의 부정 — "비가 오면 집에 있겠다"를 어떻게 부정할까?</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });"></script>
+
+  <style>
+    :root {
+      --primary: #2d3561;
+      --accent:  #5b8dee;
+      --bg:      #f7f8fc;
+      --card:    #ffffff;
+      --text:    #2c2c3a;
+      --muted:   #6b7280;
+      --border:  #e2e8f0;
+
+      --pastel-def:    #eaf6ee;
+      --pastel-thm:    #e8f1fd;
+      --pastel-proof:  #f3eeff;
+      --pastel-ex:     #fff4e6;
+      --pastel-remark: #f1f5f9;
+      --pastel-sum:    #e8f7f7;
+      --pastel-wrong:  #fff0f0;
+
+      --border-def:    #52c27a;
+      --border-thm:    #5b8dee;
+      --border-proof:  #9b6de8;
+      --border-ex:     #f4963a;
+      --border-remark: #94a3b8;
+      --border-sum:    #2db3b3;
+      --border-wrong:  #e05a5a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Nanum Myeongjo', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      font-size: 17px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2d3561 0%, #3d5a99 100%);
+      color: white;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      font-size: 1rem;
+      opacity: 0.78;
+      font-style: italic;
+    }
+    header .meta {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      opacity: 0.55;
+      letter-spacing: 0.05em;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 3rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin: 2.8rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2.5px solid var(--accent);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin: 1.8rem 0 0.5rem;
+    }
+
+    p { margin-bottom: 1.2rem; }
+
+    em {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-style: normal;
+      font-weight: 400;
+    }
+
+    ul, ol { padding-left: 1.6rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.4rem; }
+
+    .box {
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    .box.definition { border-color: var(--border-def);    background: var(--pastel-def); }
+    .box.theorem    { border-color: var(--border-thm);    background: var(--pastel-thm); }
+    .box.proof      { border-color: var(--border-proof);  background: var(--pastel-proof); }
+    .box.example    { border-color: var(--border-ex);     background: var(--pastel-ex); }
+    .box.remark     { border-color: var(--border-remark); background: var(--pastel-remark); }
+    .box.wrong      { border-color: var(--border-wrong);  background: var(--pastel-wrong); }
+
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      opacity: 0.6;
+    }
+
+    /* 질문 강조 박스 */
+    .question-box {
+      background: #fffbea;
+      border: 2px solid #f4c630;
+      border-radius: 10px;
+      padding: 1.2rem 1.6rem;
+      margin: 1.4rem 0;
+      font-size: 1.08rem;
+      color: #5a4100;
+      text-align: center;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-style: normal;
+    }
+
+    /* 진리표 공통 스타일 */
+    .truth-table-wrap {
+      overflow-x: auto;
+      margin: 1.8rem 0;
+    }
+    table.truth-table {
+      border-collapse: collapse;
+      margin: 0 auto;
+      font-size: 0.97rem;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    table.truth-table th {
+      background: var(--primary);
+      color: white;
+      padding: 0.6rem 1.2rem;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    table.truth-table td {
+      padding: 0.55rem 1.2rem;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+    }
+    table.truth-table tr:last-child td {
+      border-bottom: none;
+    }
+    table.truth-table tr:nth-child(even) td {
+      background: #f8faff;
+    }
+    .cell-T { color: #1a7a40; font-weight: 700; }
+    .cell-F { color: #c0392b; font-weight: 700; }
+
+    /* 핵심 행 하이라이트 */
+    tr.highlight-row td {
+      background: #fff3cd !important;
+    }
+    tr.highlight-neg td {
+      background: #fde8e8 !important;
+    }
+
+    .figure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .figure figcaption {
+      margin-top: 0.8rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .summary {
+      background: var(--pastel-sum);
+      border: 1.5px solid var(--border-sum);
+      border-radius: 10px;
+      padding: 1.6rem 2rem;
+      margin-top: 2.8rem;
+    }
+    .summary h2 {
+      color: var(--primary);
+      border-bottom-color: var(--border-sum);
+      margin-top: 0;
+    }
+
+    .katex-display { margin: 1.5rem 0; overflow-x: auto; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.83rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    /* 큰 강조 수식 */
+    .big-formula {
+      text-align: center;
+      font-size: 1.15rem;
+      margin: 1.8rem 0;
+      padding: 1rem;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.06);
+    }
+
+    /* 오답 목록 */
+    .wrong-list {
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0;
+    }
+    .wrong-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+      font-family: 'Gowun Dodum', sans-serif;
+      font-style: normal;
+    }
+    .wrong-list li::before {
+      content: "✗";
+      color: #c0392b;
+      font-style: normal;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    .correct-answer {
+      text-align: center;
+      font-size: 1.13rem;
+      color: #1a5c35;
+      background: #eaf6ee;
+      border: 2px solid #52c27a;
+      border-radius: 10px;
+      padding: 1.2rem 1.6rem;
+      margin: 1.8rem 0;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-style: normal;
+    }
+    .correct-answer::before {
+      content: "✓ ";
+      font-weight: 700;
+      font-style: normal;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>조건문의 부정 — 어디서 길을 잃는가</h1>
+  <p class="subtitle">진리표가 알려주는 단 하나의 정답</p>
+  <p class="meta">명제 논리 · 2026</p>
+</header>
+
+<div class="container">
+
+  <!-- ① 도입 -->
+  <h2>🌧️ 단순해 보이는 부정 문제</h2>
+
+  <p>다음 문장을 부정해 보자.</p>
+
+  <div class="question-box">
+    "내일 비가 오면, 나는 집에 있을 것이다."
+  </div>
+
+  <p>잠시 스스로 답을 떠올려 보기를 권한다. 대부분의 사람은 아래 두 가지 중 하나를 고른다.</p>
+
+  <ul class="wrong-list">
+    <li>"내일 비가 오면, 나는 집에 있지 않을 것이다."</li>
+    <li>"내일 비가 오지 않으면, 나는 집에 있지 않을 것이다."</li>
+  </ul>
+
+  <p>둘 다 틀렸다. 그것도 같은 이유로.</p>
+
+  <p>많은 학습자는 조건문의 부정도 다시 조건문 꼴일 것이라고 예상한다. 그러나 그 예상은 맞지 않는다. 왜 그런지는 진리표를 보면 분명해진다.</p>
+
+  <!-- ② 조건문의 정의 -->
+  <h2>📋 조건문의 진리표</h2>
+
+  <div class="box definition">
+    <div class="box-label">정의 (Definition)</div>
+    <p>명제 $p$와 $q$에 대해 <strong>조건문(conditional)</strong> $p \to q$는 다음의 진리표로 정의된다.</p>
+  </div>
+
+  <div class="truth-table-wrap">
+    <table class="truth-table">
+      <thead>
+        <tr>
+          <th>$p$</th>
+          <th>$q$</th>
+          <th>$p \to q$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-T">T</td><td class="cell-T">T</td><td class="cell-T">T</td>
+        </tr>
+        <tr>
+          <td class="cell-T">T</td><td class="cell-F">F</td><td class="cell-F">F</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-T">T</td><td class="cell-T">T</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-F">F</td><td class="cell-T">T</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><em>쉽게 말하면 —</em> 조건문 $p \to q$는 딱 한 가지 상황, 즉 "전제는 참인데 결론이 거짓인" 경우에만 거짓이다. 그 외 세 가지 경우는 모두 참이다. 특히 전제 $p$가 거짓이면, 결론 $q$가 무엇이든 조건문 전체는 참으로 간주한다—이것이 많은 이들의 직관에 낯선 지점이다.</p>
+
+  <div class="box remark">
+    <div class="box-label">핵심 관찰</div>
+    <p>$p \to q$의 진리표에는 <strong>T가 세 개, F가 하나</strong>이다. 이 사실이 이후 논증의 열쇠가 된다.</p>
+  </div>
+
+  <!-- ③ 부정의 정의와 진리표 -->
+  <h2>🔄 부정이란 무엇인가</h2>
+
+  <div class="box definition">
+    <div class="box-label">정의 (Definition)</div>
+    <p>명제 $\phi$의 <strong>부정(negation)</strong> $\neg\phi$는 $\phi$가 참인 모든 경우에 거짓이고, $\phi$가 거짓인 모든 경우에 참인 명제이다. 즉, 두 명제 $\phi$와 $\neg\phi$는 <em>모든 행에서</em> 정확히 반대의 진리값을 가진다.</p>
+  </div>
+
+  <p>이를 $p \to q$에 적용하면, $\neg(p \to q)$의 진리표는 다음과 같다.</p>
+
+  <div class="truth-table-wrap">
+    <table class="truth-table">
+      <thead>
+        <tr>
+          <th>$p$</th>
+          <th>$q$</th>
+          <th>$p \to q$</th>
+          <th>$\neg(p \to q)$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-T">T</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+        </tr>
+        <tr class="highlight-neg">
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-F">F</td><td class="cell-T">T</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><em>쉽게 말하면 —</em> $\neg(p \to q)$의 진리표에는 <strong>T가 단 하나, F가 셋</strong>이다. 오직 두 번째 행($p$는 참, $q$는 거짓)에서만 참이 된다.</p>
+
+  <!-- ④ 어떤 조건문도 부정이 될 수 없다 -->
+  <h2>🚫 조건문은 항상 T가 세 개</h2>
+
+  <p>이제 핵심 논증을 구성할 수 있다. 사람들이 제시하는 두 오답을 진리표로 직접 검토해 보자.</p>
+
+  <h3>오답 ①: $p \to \neg q$ ("비가 오면 집에 없을 것이다")</h3>
+
+  <div class="truth-table-wrap">
+    <table class="truth-table">
+      <thead>
+        <tr>
+          <th>$p$</th>
+          <th>$q$</th>
+          <th>$\neg q$</th>
+          <th>$p \to \neg q$</th>
+          <th>$\neg(p \to q)$</th>
+          <th>일치?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-T">T</td><td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-F">F</td><td class="cell-F">F</td><td>✓</td>
+        </tr>
+        <tr class="highlight-row">
+          <td class="cell-T">T</td><td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-T">T</td><td>✓</td>
+        </tr>
+        <tr class="highlight-neg">
+          <td class="cell-F">F</td><td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td><td style="color:#c0392b;font-weight:700;">✗</td>
+        </tr>
+        <tr class="highlight-neg">
+          <td class="cell-F">F</td><td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td><td style="color:#c0392b;font-weight:700;">✗</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>$p \to \neg q$도 조건문이므로 T를 세 개 가진다. 세 번째, 네 번째 행에서 $\neg(p \to q)$와 진리값이 다르다. <strong>오답이다.</strong></p>
+
+  <h3>오답 ②: $\neg p \to \neg q$ ("비가 안 오면 집에 없을 것이다")</h3>
+
+  <div class="truth-table-wrap">
+    <table class="truth-table">
+      <thead>
+        <tr>
+          <th>$p$</th>
+          <th>$q$</th>
+          <th>$\neg p$</th>
+          <th>$\neg q$</th>
+          <th>$\neg p \to \neg q$</th>
+          <th>$\neg(p \to q)$</th>
+          <th>일치?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-T">T</td><td class="cell-T">T</td>
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+          <td style="color:#c0392b;font-weight:700;">✗</td>
+        </tr>
+        <tr class="highlight-row">
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-T">T</td>
+          <td>✓</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+          <td>✓</td>
+        </tr>
+        <tr class="highlight-neg">
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+          <td class="cell-T">T</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-F">F</td>
+          <td style="color:#c0392b;font-weight:700;">✗</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>$\neg p \to \neg q$ 역시 T가 세 개이며, 첫 번째와 네 번째 행에서 불일치가 발생한다. <strong>오답이다.</strong></p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 (Theorem)</div>
+    <p>$p,q$에 대하여 전건과 후건이 각각 $p,\neg p,q,\neg q$ 중 하나인 <strong>기본 조건문형</strong> $A \to B$ $\,(A,B \in \{p,\neg p,q,\neg q\})$을 생각하자. 상수명제로 붕괴하지 않는 경우, 이들은 모두 진리표에서 정확히 <strong>T를 세 개, F를 하나</strong> 가진다. 반면 $\neg(p \to q)$는 <strong>T를 하나, F를 세 개</strong> 가진다. 따라서 <strong>기본 조건문형 중에서는</strong> $\neg(p \to q)$와 동치인 조건문은 존재하지 않는다.</p>
+  </div>
+
+  <!-- ⑤ SVG: 진리표 구조 시각화 -->
+  <figure class="figure">
+    <svg width="680" height="230" viewBox="0 0 680 230" xmlns="http://www.w3.org/2000/svg" font-family="Georgia, serif">
+
+      <!-- 제목 -->
+      <text x="340" y="22" text-anchor="middle" font-size="13" fill="#6b7280" font-style="italic">가능한 조건문 형태의 진리 패턴 (T=참, F=거짓)</text>
+
+      <!-- 열 머리글 -->
+      <text x="50"  y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">행</text>
+      <text x="130" y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">p→q</text>
+      <text x="220" y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">p→¬q</text>
+      <text x="310" y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">¬p→q</text>
+      <text x="400" y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">¬p→¬q</text>
+      <text x="500" y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">¬(p→q)</text>
+      <text x="610" y="48" text-anchor="middle" font-size="12" fill="#2d3561" font-weight="bold">p∧¬q</text>
+
+      <!-- 구분선 -->
+      <line x1="20" y1="54" x2="660" y2="54" stroke="#e2e8f0" stroke-width="1.5"/>
+
+      <!-- 행 레이블 -->
+      <text x="50" y="82"  text-anchor="middle" font-size="12" fill="#6b7280">TT</text>
+      <text x="50" y="122" text-anchor="middle" font-size="12" fill="#6b7280">TF</text>
+      <text x="50" y="162" text-anchor="middle" font-size="12" fill="#6b7280">FT</text>
+      <text x="50" y="202" text-anchor="middle" font-size="12" fill="#6b7280">FF</text>
+
+      <!-- TF 행 강조 배경 -->
+      <rect x="20" y="107" width="640" height="30" fill="#fff3cd" rx="4"/>
+
+      <!-- p→q -->
+      <text x="130" y="82"  text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="130" y="122" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="130" y="162" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="130" y="202" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+
+      <!-- p→¬q -->
+      <text x="220" y="82"  text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="220" y="122" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="220" y="162" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="220" y="202" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+
+      <!-- ¬p→q -->
+      <text x="310" y="82"  text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="310" y="122" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="310" y="162" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="310" y="202" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+
+      <!-- ¬p→¬q -->
+      <text x="400" y="82"  text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="400" y="122" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="400" y="162" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="400" y="202" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+
+      <!-- ¬(p→q) — 강조 -->
+      <text x="500" y="82"  text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="500" y="122" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="500" y="162" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="500" y="202" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+
+      <!-- p∧¬q — 강조 (같은 패턴) -->
+      <rect x="580" y="60" width="60" height="160" fill="#eaf6ee" rx="6" stroke="#52c27a" stroke-width="1.5"/>
+      <text x="610" y="82"  text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="610" y="122" text-anchor="middle" font-size="13" fill="#1a7a40" font-weight="700">T</text>
+      <text x="610" y="162" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+      <text x="610" y="202" text-anchor="middle" font-size="13" fill="#c0392b" font-weight="700">F</text>
+
+      <!-- = 기호 -->
+      <text x="552" y="140" text-anchor="middle" font-size="16" fill="#52c27a" font-weight="700">=</text>
+
+    </svg>
+    <figcaption>그림 1. 두 변수 $p$, $q$에 관한 기본 조건문형들의 진리 패턴 비교. 조건문들은 전형적으로 T를 세 개 포함하지만, $\neg(p \to q)$는 T가 단 하나이며 이 패턴은 $p \wedge \neg q$와 일치한다.</figcaption>
+  </figure>
+
+  <!-- ⑥ 올바른 부정: p ∧ ¬q -->
+  <h2>✦ 진짜 부정: 연언(AND)이 답이다</h2>
+
+  <p>두 변수 $p,q$의 기본 연결식들 중 진리표에서 T가 1개이고 F가 3개인 표준형은 연언형이다. 따라서 $\neg(p \to q)$의 표준형도 연언형 가운데서 찾아야 한다. 실제로 그 진리표와 일치하는 식은 $p \wedge \neg q$이다.</p>
+
+  <p>연언 $p \wedge \neg q$의 진리표를 확인하자.</p>
+
+  <div class="truth-table-wrap">
+    <table class="truth-table">
+      <thead>
+        <tr>
+          <th>$p$</th>
+          <th>$q$</th>
+          <th>$\neg q$</th>
+          <th>$p \wedge \neg q$</th>
+          <th>$\neg(p \to q)$</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cell-T">T</td><td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+        </tr>
+        <tr class="highlight-row">
+          <td class="cell-T">T</td><td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-T">T</td><td class="cell-T">T</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-T">T</td><td class="cell-F">F</td>
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+        </tr>
+        <tr>
+          <td class="cell-F">F</td><td class="cell-F">F</td><td class="cell-T">T</td>
+          <td class="cell-F">F</td><td class="cell-F">F</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>모든 행에서 $p \wedge \neg q$와 $\neg(p \to q)$의 진리값이 일치한다. 두 명제는 <strong>논리적으로 동치(logically equivalent)</strong>이다.</p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 (Theorem)</div>
+    <p>$$\neg(p \to q) \equiv p \wedge \neg q$$</p>
+    <p>조건문 $p \to q$의 부정은 "$p$이고 $\neg q$이다", 즉 전제는 참이고 결론은 거짓인 연언(conjunction)이다.</p>
+  </div>
+
+  <!-- ⑦ 자연어로 돌아가기 -->
+  <h2>🗣️ 자연어로의 귀환</h2>
+
+  <p>이제 원래 문장으로 돌아가자.</p>
+
+  <p>$p$ = "내일 비가 온다", $q$ = "나는 집에 있을 것이다"라 하면:</p>
+
+  <ul>
+    <li>원 문장: $p \to q$ &nbsp;→&nbsp; "내일 비가 오면, 나는 집에 있을 것이다."</li>
+    <li>부정: $p \wedge \neg q$ &nbsp;→&nbsp; "$p$이고 동시에 $q$가 아니다."</li>
+  </ul>
+
+  <p>이를 자연어로 옮기면:</p>
+
+  <div class="correct-answer">
+    "내일 비가 오고, 나는 집에 있지 않을 것이다."
+  </div>
+
+  <p>조금 더 자연스럽게 옮기면 "내일 비가 오는데도 나는 집에 있지 않을 것이다."이다. 핵심은 "오는데도"라는 역접(逆接)의 접속어이다. 조건과 결과 사이의 인과적 연결이 <em>끊어진</em> 상황, 전제는 성립했으나 결론은 따라오지 않은 그 하나의 사례—그것이 조건문이 거짓이 되는 유일한 경우이며, 그 부정이 말하는 것이 바로 그 상황이다.</p>
+
+  <div class="box example">
+    <div class="box-label">예시 (Example): 일상의 확인</div>
+    <p>"비가 왔는데 나는 집에 없었다." ← 이 상황은 원래 약속 $p \to q$를 위반한다. ✓ 부정 성립.</p>
+    <p>"비가 왔고 나는 집에 있었다." ← 약속을 지킨 상황. $p \to q$가 참. 부정이 거짓. ✓</p>
+    <p>"비가 오지 않았다." ← 어떤 경우든 약속이 위반되지 않는다($p$가 거짓이므로 $p \to q$는 참). 부정이 거짓. ✓</p>
+  </div>
+
+  <!-- ⑧ 오류의 구조 -->
+  <h2>🔍 오류는 왜 생기는가</h2>
+
+  <div class="box remark">
+    <div class="box-label">비고 (Remark)</div>
+    <p>사람들이 범하는 오류의 구조는 다음 두 가지이다.</p>
+    <ol style="margin-top:0.6rem;">
+      <li><strong>범주 내 부정(within-category negation):</strong> "부정은 같은 문법 구조 안에 있을 것이다"라는 암묵적 믿음. 조건문의 부정이 조건문일 것이라고 기대한다.</li>
+      <li><strong>결론 부정(conclusion negation):</strong> 부정의 영역을 조건문 전체가 아니라 결론 $q$에만 적용한다. $\neg(p \to q)$와 $p \to \neg q$를 혼동한다.</li>
+    </ol>
+    <p style="margin-top:0.8rem;">진리표는 이 두 가지 직관 모두가 옳지 않음을 보여 준다. 이 경우 조건문의 부정은 다시 조건문 꼴이 아니라 $p \wedge \neg q$와 동치인 연언 꼴로 나타난다.</p>
+  </div>
+
+  <!-- ⑨ 핵심 요약 -->
+  <div class="summary">
+    <h2>✦ 핵심 요약</h2>
+    <ul>
+      <li>조건문 $p \to q$는 $(p,q) = (T,F)$인 경우에만 거짓이고, 나머지 세 경우는 모두 참이다. <strong>T 3개, F 1개.</strong></li>
+      <li>$\neg(p \to q)$는 정확히 반대로—<strong>T 1개, F 3개.</strong> 따라서 <strong>기본 조건문형 중에서는</strong> $\neg(p \to q)$와 동치인 조건문이 존재하지 않는다.</li>
+      <li>$\neg(p \to q) \equiv p \wedge \neg q$. 조건문의 부정은 <strong>연언(AND)</strong>이다.</li>
+      <li>자연어로: "내일 비가 오면 집에 있을 것이다"의 부정은 <strong>"내일 비가 오고, 나는 집에 있지 않을 것이다."</strong></li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <p>명제 논리의 엄밀함은 직관이 실패하는 곳에서 빛난다.</p>
+</footer>
+
+</body>
+</html>
