@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나눗셈 정리: 당연한 것의 증명</title>
+
+  <!-- 한글 산세리프 (강조·캡션용) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <!-- KaTeX JS -->
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });"></script>
+
+  <style>
+    :root {
+      --primary: #2d3561;
+      --accent:  #5b8dee;
+      --bg:      #f7f8fc;
+      --card:    #ffffff;
+      --text:    #2c2c3a;
+      --muted:   #6b7280;
+      --border:  #e2e8f0;
+
+      --pastel-def:    #eaf6ee;
+      --pastel-thm:    #e8f1fd;
+      --pastel-proof:  #f3eeff;
+      --pastel-ex:     #fff4e6;
+      --pastel-remark: #f1f5f9;
+      --pastel-sum:    #e8f7f7;
+      --pastel-question: #fff8e1;
+
+      --border-def:    #52c27a;
+      --border-thm:    #5b8dee;
+      --border-proof:  #9b6de8;
+      --border-ex:     #f4963a;
+      --border-remark: #94a3b8;
+      --border-sum:    #2db3b3;
+      --border-question: #f0c040;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', 'Nanum Myeongjo', serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.9;
+      font-size: 17px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #2d3561 0%, #3d5a99 100%);
+      color: white;
+      padding: 3.5rem 2rem 3rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: 2.1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+    header .subtitle {
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 1rem;
+      opacity: 0.78;
+      font-weight: 400;
+    }
+    header .meta {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      opacity: 0.55;
+      letter-spacing: 0.05em;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 3rem;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      color: var(--primary);
+      margin: 2.8rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2.5px solid var(--accent);
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin: 1.8rem 0 0.5rem;
+    }
+
+    p { margin-bottom: 1.2rem; }
+
+    ul, ol { padding-left: 1.6rem; margin-bottom: 1.2rem; }
+    li { margin-bottom: 0.4rem; }
+
+    .box {
+      border-left: 4px solid var(--accent);
+      background: var(--card);
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+    }
+    .box.definition { border-color: var(--border-def);    background: var(--pastel-def); }
+    .box.theorem    { border-color: var(--border-thm);    background: var(--pastel-thm); }
+    .box.proof      { border-color: var(--border-proof);  background: var(--pastel-proof); }
+    .box.example    { border-color: var(--border-ex);     background: var(--pastel-ex); }
+    .box.remark     { border-color: var(--border-remark); background: var(--pastel-remark); }
+
+    .question-box {
+      border-left: 4px solid var(--border-question);
+      background: var(--pastel-question);
+      padding: 1.1rem 1.4rem;
+      margin: 1.4rem 0;
+      border-radius: 0 8px 8px 0;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.05);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 1.05rem;
+    }
+
+    .box-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      opacity: 0.6;
+    }
+
+    .figure {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .figure figcaption {
+      margin-top: 0.8rem;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .summary {
+      background: var(--pastel-sum);
+      border: 1.5px solid var(--border-sum);
+      border-radius: 10px;
+      padding: 1.6rem 2rem;
+      margin-top: 2.8rem;
+    }
+    .summary h2 {
+      color: var(--primary);
+      border-bottom-color: var(--border-sum);
+      margin-top: 0;
+    }
+    .summary ul li::marker { color: var(--border-ex); }
+
+    .katex-display { margin: 1.5rem 0; overflow-x: auto; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: 0.83rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🔢 나눗셈 정리: 당연한 것의 증명</h1>
+  <p class="subtitle">"$p^2$이 짝수이면 $p$도 짝수이다" — 정말 자명한가?</p>
+  <p class="meta">2026. 3. 20.</p>
+</header>
+
+<div class="container">
+
+  <!-- ① 도입: 위험한 유비 -->
+  <h2>🎯 $2$에서 통하는 논리, $4$에서는?</h2>
+
+  <p>
+    $\sqrt{2}$가 무리수임을 증명할 때 핵심 보조 명제가 하나 등장한다.
+  </p>
+
+  <div class="question-box">
+    "$p^2$이 $2$의 배수이면, $p$ 자체도 $2$의 배수인가?"
+  </div>
+
+  <p>
+    대부분의 교재는 이 명제를 "자명하다"고 넘긴다. 학생들 역시 고개를 끄덕인다.
+    그렇다면 여기서 $2$를 $4$로 바꾸면 어떨까?
+  </p>
+
+  <div class="question-box">
+    "$p^2$이 $4$의 배수이면, $p$도 $4$의 배수인가?"
+  </div>
+
+  <p>
+    $2$에서 참이었으니 $4$에서도 참일 것 같다. 그러나 $p = 2$를 넣어 보자.
+    $p^2 = 4$이므로 $p^2$은 $4$의 배수이지만, $2$는 $4$의 배수가 아니다.
+    가장 작은 짝수에서 곧바로 유비(analogy)가 무너진다.
+  </p>
+
+  <p>
+    이 차이는 어디서 오는가? 첫 번째 명제를 "자명"하게 넘기는 순간, 
+    어디까지가 참이고 어디서부터 거짓인지를 분간할 도구를 잃어버린다.
+    그 도구가 바로 <strong>나눗셈 정리</strong>(Division Algorithm)이다.
+  </p>
+
+
+  <!-- ② 나눗셈 정리 -->
+  <h2>⚙️ 모든 정수를 분류하는 기계</h2>
+
+  <p>
+    정수를 양의 정수 $m$으로 나누면 나머지는 정확히 $0, 1, \ldots, m-1$ 중 하나이다.
+    이것이 "당연하다"고 느껴지지만, 이 사실이야말로 정수론 전체를 떠받치는 기반이다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 — 나눗셈 정리 (Division Algorithm)</div>
+    <p>
+      임의의 정수 $a$와 양의 정수 $m$에 대하여, 다음을 만족하는 정수 $q$와 $r$이 <strong>유일하게</strong> 존재한다:
+    </p>
+    $$a = mq + r, \quad 0 \le r \le m - 1.$$
+    <p>
+      쉽게 말하면 — 어떤 정수든 $m$으로 나누면 나머지가 $0$부터 $m-1$ 사이의 값으로 딱 하나 정해진다는 뜻이다.
+      특히, 정수 전체는 나머지에 따라 정확히 $m$개의 부류(나머지 클래스)로 빠짐없이 분할된다.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <svg width="620" height="180" viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- m=2: 정수를 짝수/홀수로 분류 -->
+      <text x="310" y="22" text-anchor="middle" font-size="15" fill="#2d3561" font-weight="bold">$m = 2$일 때: 모든 정수는 짝수 또는 홀수</text>
+
+      <!-- 짝수 그룹 -->
+      <rect x="40" y="40" width="250" height="55" rx="10" fill="#e8f1fd" stroke="#5b8dee" stroke-width="2"/>
+      <text x="165" y="60" text-anchor="middle" font-size="13" fill="#5b8dee" font-weight="bold">나머지 0 (짝수)</text>
+      <text x="165" y="80" text-anchor="middle" font-size="14" fill="#2d3561">… −4, −2, 0, 2, 4, 6, …</text>
+
+      <!-- 홀수 그룹 -->
+      <rect x="330" y="40" width="250" height="55" rx="10" fill="#f3eeff" stroke="#9b6de8" stroke-width="2"/>
+      <text x="455" y="60" text-anchor="middle" font-size="13" fill="#9b6de8" font-weight="bold">나머지 1 (홀수)</text>
+      <text x="455" y="80" text-anchor="middle" font-size="14" fill="#2d3561">… −3, −1, 1, 3, 5, 7, …</text>
+
+      <!-- m=4: 정수를 4개 그룹으로 분류 -->
+      <text x="310" y="122" text-anchor="middle" font-size="15" fill="#2d3561" font-weight="bold">$m = 4$일 때: 모든 정수는 4개의 부류</text>
+
+      <rect x="10" y="138" width="138" height="34" rx="8" fill="#eaf6ee" stroke="#52c27a" stroke-width="1.5"/>
+      <text x="79" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 0: 0, 4, 8, …</text>
+
+      <rect x="160" y="138" width="138" height="34" rx="8" fill="#e8f1fd" stroke="#5b8dee" stroke-width="1.5"/>
+      <text x="229" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 1: 1, 5, 9, …</text>
+
+      <rect x="310" y="138" width="138" height="34" rx="8" fill="#fff4e6" stroke="#f4963a" stroke-width="1.5"/>
+      <text x="379" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 2: 2, 6, 10, …</text>
+
+      <rect x="460" y="138" width="148" height="34" rx="8" fill="#f3eeff" stroke="#9b6de8" stroke-width="1.5"/>
+      <text x="534" y="160" text-anchor="middle" font-size="12" fill="#2d3561">나머지 3: 3, 7, 11, …</text>
+    </svg>
+    <figcaption>그림 1. 나눗셈 정리에 의한 정수의 분류 — $m = 2$이면 2개, $m = 4$이면 4개의 나머지 클래스로 분할된다.</figcaption>
+  </figure>
+
+
+  <!-- ③ 엄밀한 증명: m=2 -->
+  <h2>🔍 나머지 분류로 다시 보는 증명</h2>
+
+  <p>
+    이제 나눗셈 정리를 도구로 삼아, "$p^2$이 $2$의 배수이면 $p$도 $2$의 배수"를 엄밀하게 증명해 보자.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">명제</div>
+    <p>
+      정수 $p$에 대하여, $p^2$이 $2$의 배수이면 $p$는 $2$의 배수이다.
+    </p>
+  </div>
+
+  <div class="box proof">
+    <div class="box-label">증명 (Proof)</div>
+    <p>
+      나눗셈 정리에 의하여 $p$는 다음 두 가지 중 정확히 하나이다:
+    </p>
+    $$p = 2k \quad \text{또는} \quad p = 2k + 1 \quad (k \in \mathbb{Z}).$$
+    <p>
+      각 경우에 $p^2$을 계산한다.
+    </p>
+    <ul>
+      <li>$p = 2k$이면: $p^2 = 4k^2 = 2(2k^2)$. 짝수이다. ✓</li>
+      <li>$p = 2k+1$이면: $p^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$. 홀수이다. ✗</li>
+    </ul>
+    <p>
+      따라서 $p^2$이 짝수가 되려면 반드시 $p = 2k$, 즉 $p$가 짝수여야 한다.
+    </p>
+    <p style="text-align:right;">$\square$</p>
+  </div>
+
+  <p>
+    핵심은 나눗셈 정리가 보장하는 <strong>완전한 경우 분할</strong>이다.
+    $p$가 될 수 있는 모든 가능성을 빠짐없이 나열하고(짝수 아니면 홀수),
+    각 경우에서 $p^2$의 짝홀성을 직접 계산한 것이다.
+    "자명하다"고 넘어간 교재는 이 경우 분할 단계를 생략한 셈이다.
+  </p>
+
+
+  <!-- ④ 반례: m=4 -->
+  <h2>💥 $4$의 배수에서 논리가 무너지는 이유</h2>
+
+  <p>
+    같은 방법을 $m = 4$에 적용해 보면, 유비가 왜 실패하는지 즉시 드러난다.
+  </p>
+
+  <div class="box proof">
+    <div class="box-label">분석 (Analysis)</div>
+    <p>
+      나눗셈 정리에 의하여 $p$는 다음 네 가지 중 하나이다:
+    </p>
+    $$p = 4k, \quad 4k+1, \quad 4k+2, \quad 4k+3.$$
+    <p>
+      각 경우에 $p^2$을 $4$로 나눈 나머지를 계산한다:
+    </p>
+    <ul>
+      <li>$p = 4k$: &ensp; $p^2 = 16k^2 = 4(4k^2)$. &ensp; 나머지 $0$. ✓</li>
+      <li>$p = 4k+1$: &ensp; $p^2 = 16k^2 + 8k + 1 = 4(4k^2+2k) + 1$. &ensp; 나머지 $1$.</li>
+      <li>$p = 4k+2$: &ensp; $p^2 = 16k^2 + 16k + 4 = 4(4k^2+4k+1)$. &ensp; 나머지 $0$. ✓</li>
+      <li>$p = 4k+3$: &ensp; $p^2 = 16k^2 + 24k + 9 = 4(4k^2+6k+2) + 1$. &ensp; 나머지 $1$.</li>
+    </ul>
+    <p>
+      $p^2$이 $4$의 배수(나머지 $0$)가 되는 경우는 $p = 4k$ <strong>뿐만 아니라</strong> $p = 4k+2$도 포함된다.
+      후자는 $4$의 배수가 아니다 — 가장 간단한 예로 $p = 2$이면 $p^2 = 4$는 $4$의 배수이지만, $2$는 $4$의 배수가 아니다.
+    </p>
+  </div>
+
+  <p>
+    결국 "$p^2$이 $m$의 배수이면 $p$도 $m$의 배수"는 <strong>모든 $m$에 대해 성립하지 않는다</strong>.
+    $m = 2$에서 작동하는 것은 $2$가 소수(prime)이기 때문이다.
+    소수 $p$의 특성상 $p \mid ab$이면 $p \mid a$ 또는 $p \mid b$인데,
+    $4 = 2^2$처럼 합성수이면 이 성질이 깨진다.
+    나눗셈 정리를 통해 나머지를 하나씩 추적하는 과정이 이 차이를 명확하게 드러내는 것이다.
+  </p>
+
+
+  <!-- ⑤ 순환소수 -->
+  <h2>🔄 모든 분수는 순환소수 — 나눗셈 정리의 또 다른 선물</h2>
+
+  <p>
+    나눗셈 정리의 힘은 정수론의 증명에만 그치지 않는다.
+    "모든 유리수는 순환소수로 표현된다"는 사실도 본질적으로 같은 원리에서 나온다.
+  </p>
+
+  <p>
+    분수 $\dfrac{a}{b}$를 소수로 전개하는 과정을 떠올려 보자.
+    매 단계에서 나머지를 $b$로 나누는 나눗셈을 반복하는데, 나눗셈 정리에 의해 나머지는 반드시 $0, 1, \ldots, b-1$ 중 하나이다.
+    가능한 나머지가 $b$개뿐이므로, 최대 $b$번의 나눗셈 안에 이전에 나왔던 나머지가 다시 등장하게 된다 — 비둘기집 원리(pigeonhole principle)이다.
+    그 순간부터 소수점 아래의 숫자 패턴이 반복된다.
+  </p>
+
+  <div class="box example">
+    <div class="box-label">예시 (Example)</div>
+    <p>
+      $\dfrac{1}{7}$을 계산하면 나머지가 차례로 $1 \to 3 \to 2 \to 6 \to 4 \to 5 \to 1$로 순환한다.
+      가능한 나머지는 $0, 1, \ldots, 6$의 7가지뿐이므로, 6단계 이내에 나머지가 반복되어야 한다.
+      실제로 $\dfrac{1}{7} = 0.\overline{142857}$, 순환마디의 길이가 $6 = 7 - 1$이다.
+    </p>
+  </div>
+
+  <figure class="figure">
+    <svg width="540" height="220" viewBox="0 0 540 220" xmlns="http://www.w3.org/2000/svg">
+      <!-- 나머지의 순환을 원형으로 표현 -->
+      <!-- 중심 -->
+      <text x="270" y="20" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">1 ÷ 7 의 나머지 순환</text>
+
+      <!-- 6개의 나머지를 원형으로 배치 -->
+      <!-- r=1 (top) -->
+      <circle cx="270" cy="60" r="22" fill="#e8f1fd" stroke="#5b8dee" stroke-width="2"/>
+      <text x="270" y="65" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">1</text>
+
+      <!-- r=3 (top-right) -->
+      <circle cx="380" cy="95" r="22" fill="#eaf6ee" stroke="#52c27a" stroke-width="2"/>
+      <text x="380" y="100" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">3</text>
+
+      <!-- r=2 (bottom-right) -->
+      <circle cx="380" cy="170" r="22" fill="#fff4e6" stroke="#f4963a" stroke-width="2"/>
+      <text x="380" y="175" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">2</text>
+
+      <!-- r=6 (bottom) -->
+      <circle cx="270" cy="200" r="22" fill="#f3eeff" stroke="#9b6de8" stroke-width="2"/>
+      <text x="270" y="205" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">6</text>
+
+      <!-- r=4 (bottom-left) -->
+      <circle cx="160" cy="170" r="22" fill="#e8f1fd" stroke="#5b8dee" stroke-width="2"/>
+      <text x="160" y="175" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">4</text>
+
+      <!-- r=5 (top-left) -->
+      <circle cx="160" cy="95" r="22" fill="#eaf6ee" stroke="#52c27a" stroke-width="2"/>
+      <text x="160" y="100" text-anchor="middle" font-size="14" fill="#2d3561" font-weight="bold">5</text>
+
+      <!-- 화살표: 1→3 -->
+      <line x1="290" y1="68" x2="360" y2="88" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="332" y="72" text-anchor="middle" font-size="11" fill="#6b7280">×10</text>
+
+      <!-- 화살표: 3→2 -->
+      <line x1="380" y1="117" x2="380" y2="148" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="398" y="135" font-size="11" fill="#6b7280">×10</text>
+
+      <!-- 화살표: 2→6 -->
+      <line x1="360" y1="178" x2="292" y2="195" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="332" y="196" text-anchor="middle" font-size="11" fill="#6b7280">×10</text>
+
+      <!-- 화살표: 6→4 -->
+      <line x1="248" y1="198" x2="182" y2="178" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="208" y="196" text-anchor="middle" font-size="11" fill="#6b7280">×10</text>
+
+      <!-- 화살표: 4→5 -->
+      <line x1="160" y1="148" x2="160" y2="117" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow)"/>
+      <text x="142" y="135" font-size="11" fill="#6b7280">×10</text>
+
+      <!-- 화살표: 5→1 (순환 완성) -->
+      <line x1="178" y1="83" x2="250" y2="65" stroke="#e05858" stroke-width="2.2" marker-end="url(#arrowRed)" stroke-dasharray="5,3"/>
+      <text x="208" y="68" text-anchor="middle" font-size="11" fill="#e05858" font-weight="bold">×10 → 순환!</text>
+
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#94a3b8"/>
+        </marker>
+        <marker id="arrowRed" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L8,3 L0,6" fill="#e05858"/>
+        </marker>
+      </defs>
+    </svg>
+    <figcaption>그림 2. $\frac{1}{7}$의 나눗셈에서 나머지의 순환. 나머지가 $0$~$6$의 7가지뿐이므로, 반드시 이전 나머지로 돌아온다.</figcaption>
+  </figure>
+
+  <div class="box remark">
+    <div class="box-label">비고 (Remark)</div>
+    <p>
+      나머지가 $0$이 되면 소수 전개가 끝나는(유한소수) 경우이고,
+      $0$이 아닌 나머지로 돌아오면 순환소수가 된다.
+      어느 쪽이든 나눗셈 정리가 나머지의 범위를 $\{0, 1, \ldots, b-1\}$로 한정하기 때문에 가능한 일이다.
+    </p>
+  </div>
+
+
+  <!-- ⑥ Euclidean domain과 다항식 -->
+  <h2>📐 정수를 넘어서 — Euclidean Domain과 다항식의 나눗셈</h2>
+
+  <p>
+    나눗셈 정리가 강력한 이유는 정수에만 국한되지 않기 때문이다.
+    대수학에서는 "나눗셈 정리가 성립하는 구조"를 <strong>유클리드 정역</strong>(Euclidean domain)이라 부르며,
+    정수의 여러 좋은 성질 — 최대공약수의 존재, 소인수분해의 유일성 등 — 이 이 구조를 가진 모든 대수적 체계에서 그대로 성립한다.
+  </p>
+
+  <div class="box definition">
+    <div class="box-label">정의 (Definition)</div>
+    <p>
+      정역(integral domain) $R$이 <strong>유클리드 정역</strong>(Euclidean domain)이란,
+      함수 $\delta : R \setminus \{0\} \to \mathbb{Z}_{\ge 0}$가 존재하여
+      임의의 $a \in R$과 $0 \ne b \in R$에 대해
+    </p>
+    $$a = bq + r, \quad r = 0 \;\text{또는}\; \delta(r) < \delta(b)$$
+    <p>
+      를 만족하는 $q, r \in R$이 존재하는 것이다.
+    </p>
+    <p>
+      쉽게 말하면 — "나누면 나머지가 줄어드는" 구조이다.
+      정수에서 $\delta(n) = |n|$이면 우리가 아는 나눗셈 정리가 된다.
+    </p>
+  </div>
+
+  <p>
+    가장 중요한 또 하나의 예가 <strong>다항식 환</strong> $F[x]$이다.
+    체 $F$ 위의 다항식에서는 $\delta(f) = \deg(f)$로 놓으면 나눗셈 정리가 성립한다.
+  </p>
+
+  <div class="box theorem">
+    <div class="box-label">정리 — 다항식의 나눗셈 정리</div>
+    <p>
+      체 $F$ 위의 다항식 $f(x)$와 $g(x) \ne 0$에 대하여,
+    </p>
+    $$f(x) = g(x)\,q(x) + r(x), \quad r(x) = 0 \;\text{또는}\; \deg r < \deg g$$
+    <p>
+      를 만족하는 다항식 $q(x), r(x) \in F[x]$가 유일하게 존재한다.
+    </p>
+    <p>
+      쉽게 말하면 — 정수에서 나머지가 제수보다 작듯이,
+      다항식에서는 나머지의 <strong>차수</strong>가 제수의 차수보다 작아야 한다. 
+      $|n|$의 역할을 $\deg f$가 대신하는 것이다.
+    </p>
+  </div>
+
+  <div class="box example">
+    <div class="box-label">예시 (Example)</div>
+    <p>
+      $f(x) = x^3 + 2x + 1$을 $g(x) = x - 1$로 나누면:
+    </p>
+    $$x^3 + 2x + 1 = (x - 1)(x^2 + x + 3) + 4.$$
+    <p>
+      나머지 $r = 4$는 상수이므로 $\deg r = 0 < 1 = \deg g$이다.
+      이 나머지가 바로 $f(1) = 1 + 2 + 1 = 4$, 즉 <strong>나머지 정리</strong>(Remainder Theorem)이다.
+      다항식의 나눗셈 정리가 나머지 정리의 배후에 있는 셈이다.
+    </p>
+  </div>
+
+  <div class="box remark">
+    <div class="box-label">비고 (Remark)</div>
+    <p>
+      유클리드 정역의 구조는 다음의 논리적 사슬을 만든다:
+    </p>
+    <p style="text-align:center; font-size:1.05rem;">
+      유클리드 정역 $\;\Longrightarrow\;$ 주이데알 정역(PID) $\;\Longrightarrow\;$ 유일 인수분해 정역(UFD)
+    </p>
+    <p>
+      즉, 나눗셈 정리가 성립하기만 하면 소인수분해의 유일성까지 보장된다.
+      정수에서 $12 = 2^2 \times 3$이 유일한 것도, 다항식에서 인수분해가 (동반원을 제외하면) 유일한 것도,
+      모두 근본적으로 같은 원천 — 나눗셈 정리 — 에서 비롯된다.
+    </p>
+  </div>
+
+
+  <!-- ⑦ 핵심 요약 -->
+  <div class="summary">
+    <h2>✦ 핵심 요약</h2>
+    <ul>
+      <li><strong>나눗셈 정리</strong>는 정수를 $m$개의 나머지 클래스로 완전 분류하는 도구이다.</li>
+      <li>"$p^2$이 짝수이면 $p$도 짝수"의 <strong>엄밀한 증명</strong>은 $p$를 $2k$ 또는 $2k+1$로 나누어 각 경우를 검사하는 것이며, 이 분류 자체가 나눗셈 정리에 의해 보장된다.</li>
+      <li>"$p^2$이 $4$의 배수이면 $p$도 $4$의 배수"는 <strong>거짓</strong>이다 ($p = 2$가 반례). 나머지 분류를 해 보면 $p = 4k+2$도 $p^2$을 $4$의 배수로 만든다.</li>
+      <li>분수의 <strong>순환소수 표현</strong>이 항상 가능한 이유도 나머지가 유한 집합 $\{0, \ldots, b-1\}$에 속하기 때문이다 (비둘기집 원리).</li>
+      <li>나눗셈 정리는 <strong>유클리드 정역</strong>(Euclidean domain)이라는 추상 구조로 일반화되며, 다항식의 나눗셈 · 나머지 정리 · 소인수분해의 유일성이 모두 여기서 나온다.</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>
+  <p>수학의 가장 강력한 도구는 종종 가장 당연해 보이는 사실 속에 숨어 있다.</p>
+</footer>
+
+</body>
+</html>

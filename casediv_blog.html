@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수학에서 경우 나누기가 중요한 이유</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: #f8f7f4;
+    color: #1a1a1a;
+    line-height: 1.8;
+    font-size: 16px;
+  }
+
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    padding: 0 0 4rem;
+  }
+
+  /* ── HEADER — dark navy, centered (matches induction blog) ── */
+  header {
+    background: #1e2c5a;
+    padding: 72px 40px 60px;
+    text-align: center;
+  }
+  header h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.3;
+    color: #ffffff;
+    margin-bottom: 20px;
+  }
+  header h1 em {
+    color: #f5c842;
+    font-style: normal;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.78);
+    font-style: italic;
+    line-height: 1.75;
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  /* ── CONTENT AREA ── */
+  .content {
+    padding: 2.5rem 3rem;
+  }
+
+  p { margin-bottom: 1.1rem; }
+  strong { font-weight: 700; }
+  em { font-style: italic; }
+
+  /* ── SECTION HEADINGS — emoji + blue underline (matches induction blog) ── */
+  h2 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: #1a1814;
+    margin: 52px 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 2.5px solid #1a5fa8;
+  }
+
+  /* ── PULL QUOTE ── */
+  .pullquote {
+    border-left: 4px solid #f5c842;
+    background: #fffdf0;
+    padding: 1.25rem 1.5rem;
+    margin: 1.75rem 0;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #2a2a2a;
+  }
+
+  /* ── PROBLEM BOX ── */
+  .problem-box {
+    border: 1.5px solid #1c2b3a;
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    background: #f4f6f9;
+  }
+  .problem-box .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #1c2b3a;
+    text-transform: uppercase;
+    margin-bottom: .5rem;
+  }
+  .problem-box p { margin: 0; font-size: 15px; }
+  .problem-box strong { color: #1c6fa8; }
+
+  /* ── METHOD COMPARISON ── */
+  .methods-grid {
+    display: grid;
+    gap: .75rem;
+    margin: 1.25rem 0;
+  }
+  .method {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .method-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: .6rem 1rem;
+    background: #f5f5f5;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  .method-head .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .tag-plain { background: #e8e8e8; color: #555; }
+  .tag-blue  { background: #dbeeff; color: #1c6fa8; }
+  .tag-star  { background: #d4f0dc; color: #1a7a3c; }
+  .method-head .title { font-size: 14px; font-weight: 500; }
+  .method-body { padding: .9rem 1rem; font-size: 14px; color: #333; line-height: 1.7; }
+  .method-body .formula {
+    font-family: 'Courier New', monospace;
+    background: #f9f9f9;
+    border: 1px solid #e8e8e8;
+    border-radius: 5px;
+    padding: .4rem .8rem;
+    display: inline-block;
+    margin: .3rem 0;
+    font-size: 13px;
+  }
+  .method-best { border-color: #2a9a4a; border-width: 1.5px; }
+  .method-best .method-head { background: #edfaf2; border-color: #b8e8c6; }
+
+  /* ── CELL VISUALS ── */
+  .cells-row {
+    display: flex;
+    gap: 5px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin: .5rem 0;
+  }
+  .cell-group { text-align: center; }
+  .cell {
+    width: 36px; height: 36px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .cell-label { font-size: 9px; color: #888; margin-top: 2px; }
+  .c-any  { background: #f0f0f0; border: 1px solid #ccc; color: #555; }
+  .c-no-e { background: #fff3de; border: 1px solid #f0c060; color: #a07010; }
+  .c-e    { background: #d4f0dc; border: 1px solid #60c080; color: #1a7a3c; }
+  .c-free { background: #dbeeff; border: 1px solid #80b8f0; color: #1c5fa0; }
+  .op { font-size: 20px; color: #aaa; align-self: center; padding: 0 4px; }
+
+  /* ── CASE SPLIT VISUAL ── */
+  .case-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: .75rem 0; }
+  .case-card {
+    border: 1px solid #b8e8c6;
+    border-radius: 8px;
+    background: #edfaf2;
+    padding: .75rem;
+    text-align: center;
+  }
+  .case-card .clabel { font-size: 11px; color: #1a7a3c; margin-bottom: .4rem; font-weight: 500; }
+  .case-card .cells-mini { display: flex; gap: 3px; justify-content: center; margin: .3rem 0; }
+  .cm { width: 24px; height: 24px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .cm-e { background: #d4f0dc; color: #1a7a3c; }
+  .cm-n { background: #fff3de; color: #a07010; }
+  .cm-f { background: #dbeeff; color: #1c5fa0; }
+  .case-card .count { font-size: 1.3rem; font-weight: 700; color: #1a7a3c; margin-top: .2rem; }
+  .case-card .cform { font-size: 11px; color: #3a9a5c; }
+
+  .sum-line {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: .6rem .8rem;
+    background: #edfaf2;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-top: .5rem;
+  }
+  .sc { padding: 2px 10px; border-radius: 5px; font-size: 13px; font-weight: 700; }
+  .sc1 { background: #dbeeff; color: #1c6fa8; }
+  .sc2 { background: #fff3de; color: #a07010; }
+  .sc3 { background: #d4f0dc; color: #1a7a3c; }
+  .sum-result { font-size: 1.2rem; font-weight: 700; color: #1a7a3c; }
+  .opc { color: #888; }
+
+  /* ── FOUR COLOR BANNER ── */
+  .four-color-banner {
+    background: linear-gradient(135deg, #1c2b3a 0%, #2a4a6a 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 1.75rem 2rem;
+    margin: 2rem 0;
+  }
+  .four-color-banner h3 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.1rem;
+    color: #f5c842;
+    margin-bottom: .75rem;
+  }
+  .four-color-banner p {
+    font-size: 14px;
+    color: rgba(255,255,255,.85);
+    line-height: 1.8;
+    margin-bottom: .75rem;
+  }
+  .four-color-banner p:last-child { margin-bottom: 0; }
+  .stat-row {
+    display: flex;
+    gap: 1rem;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+  }
+  .stat-box {
+    background: rgba(255,255,255,.1);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 8px;
+    padding: .75rem 1rem;
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+  }
+  .stat-box .big { font-size: 1.6rem; font-weight: 700; color: #f5c842; }
+  .stat-box .small { font-size: 11px; color: rgba(255,255,255,.6); margin-top: 2px; }
+
+  /* ── MAP ILLUSTRATION ── */
+  .map-demo {
+    background: #f8f7f4;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 1rem 0;
+    text-align: center;
+  }
+  .map-demo svg { max-width: 100%; }
+  .map-demo .caption { font-size: 12px; color: #888; margin-top: .5rem; }
+
+  /* ── INSIGHT LIST ── */
+  .insight-list {
+    list-style: none;
+    margin: 1rem 0;
+  }
+  .insight-list li {
+    display: flex;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .insight-list li:last-child { border-bottom: none; }
+  .insight-list .icon {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #1c2b3a;
+    color: #f5c842;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 3px;
+  }
+
+  /* ── CLOSING ── */
+  .closing {
+    background: #f4f6f9;
+    border-left: 4px solid #1c2b3a;
+    border-radius: 0 8px 8px 0;
+    padding: 1.5rem 1.75rem;
+    margin-top: 2rem;
+  }
+  .closing h3 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 1.1rem;
+    color: #1c2b3a;
+    margin-bottom: .75rem;
+  }
+  .closing p { font-size: 15px; line-height: 1.8; }
+  .closing .final-quote {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #d0d8e0;
+    font-style: italic;
+    color: #555;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    height: 1px;
+    background: #ececec;
+    margin: 2rem 0;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; margin: .5rem 0 1rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 4px; }
+
+  @media (max-width: 600px) {
+    .content { padding: 2rem 1.5rem; }
+    header { padding: 2.5rem 1.5rem; }
+    .case-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header — dark navy, centered -->
+  <header>
+    <h1>수학에서 <em>경우 나누기</em>가<br>그토록 중요한 이유</h1>
+    <p class="subtitle">같은 문제도 어떤 기준으로 나누느냐에 따라 풀이의 복잡도가 달라진다.<br>작은 예제부터 컴퓨터의 힘을 빌려야 했던 세기의 난제까지 — 경우 나누기의 설계 능력이 수학의 핵심 역량인 이유를 살펴본다.</p>
+  </header>
+
+  <!-- Content -->
+  <div class="content">
+
+    <h2>🔍 경우 나누기란 무엇인가</h2>
+
+    <p>수학에서 어떤 집합의 원소 수를 세거나, 명제를 증명하거나, 최적해를 구할 때 우리는 종종 전체 상황을 <strong>서로 겹치지 않는 몇 가지 경우로 쪼개서</strong> 각각을 따로 처리한다. 이것이 경우 나누기(case analysis, 혹은 case division)다.</p>
+
+    <p>규칙 자체는 단순하다. "경우들이 서로 겹치지 않아야 하고, 합치면 전체를 빠짐없이 덮어야 한다." 그런데 실제 문제에서는 이 단순한 규칙 안에서 무한히 많은 선택지가 생긴다. 어떤 기준으로 나눌 것인가? 몇 가지로 나눌 것인가? 이 선택이 풀이의 우아함과 계산량을 결정한다.</p>
+
+    <div class="pullquote">
+      경우를 나누는 행위 자체보다, <strong>어떤 기준으로 나누는가</strong>가 훨씬 중요하다.<br>
+      좋은 경우 나누기는 문제의 구조를 드러내고, 나쁜 경우 나누기는 계산을 더 복잡하게 만든다.
+    </div>
+
+    <hr class="divider">
+
+    <h2>⚖️ 같은 문제, 다른 설계 — 세 가지 풀이 비교</h2>
+
+    <p>간단한 예제로 시작해 보자. 경우 나누기의 설계 차이가 실제 풀이에서 어떻게 드러나는지 가장 직관적으로 보여주는 문제다.</p>
+
+    <div class="problem-box">
+      <div class="label">예제</div>
+      <p>알파벳 <strong>a, b, c, d, e, f</strong> 중 중복을 허용하여 세 개를 뽑아 문자열을 만들 때, <strong>e를 하나 이상 포함하는</strong> 문자열의 개수는?</p>
+    </div>
+
+    <div class="methods-grid">
+
+      <!-- Method 1 -->
+      <div class="method">
+        <div class="method-head">
+          <span class="tag tag-plain">방법 1</span>
+          <span class="title">여사건 이용 — 전체에서 빼기</span>
+        </div>
+        <div class="method-body">
+          <div class="cells-row">
+            <div>
+              <div style="font-size:11px;color:#888;margin-bottom:4px">전체 문자열</div>
+              <div class="cells-row" style="margin:0">
+                <div class="cell-group"><div class="cell c-any">□</div><div class="cell-label">6가지</div></div>
+                <div class="cell-group"><div class="cell c-any">□</div><div class="cell-label">6가지</div></div>
+                <div class="cell-group"><div class="cell c-any">□</div><div class="cell-label">6가지</div></div>
+              </div>
+            </div>
+            <span class="op">−</span>
+            <div>
+              <div style="font-size:11px;color:#888;margin-bottom:4px">e 없는 문자열</div>
+              <div class="cells-row" style="margin:0">
+                <div class="cell-group"><div class="cell c-no-e">□</div><div class="cell-label">5가지</div></div>
+                <div class="cell-group"><div class="cell c-no-e">□</div><div class="cell-label">5가지</div></div>
+                <div class="cell-group"><div class="cell c-no-e">□</div><div class="cell-label">5가지</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="formula">$6^3 - 5^3 = 216 - 125 = $ <strong>91</strong></div>
+          <p style="margin-top:.5rem;font-size:13px;color:#555">간결하고 계산이 빠르다. 다만 "e를 포함하는 경우"를 직접 세지 않고 우회한다.</p>
+        </div>
+      </div>
+
+      <!-- Method 2 -->
+      <div class="method">
+        <div class="method-head">
+          <span class="tag tag-blue">방법 2</span>
+          <span class="title">e의 개수로 경우 나누기</span>
+        </div>
+        <div class="method-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:.6rem">
+            <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:6px;padding:.6rem;font-size:13px">
+              <div style="color:#888;font-size:11px;margin-bottom:.3rem">e 정확히 1개</div>
+              <div class="cells-mini" style="display:flex;gap:2px;margin:.2rem 0">
+                <div class="cm cm-e">e</div><div class="cm cm-n">≠e</div><div class="cm cm-n">≠e</div>
+              </div>
+              <div style="color:#555">$\binom{3}{1} \times 5^2 = $ <strong>75</strong></div>
+            </div>
+            <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:6px;padding:.6rem;font-size:13px">
+              <div style="color:#888;font-size:11px;margin-bottom:.3rem">e 정확히 2개</div>
+              <div class="cells-mini" style="display:flex;gap:2px;margin:.2rem 0">
+                <div class="cm cm-e">e</div><div class="cm cm-e">e</div><div class="cm cm-n">≠e</div>
+              </div>
+              <div style="color:#555">$\binom{3}{2} \times 5 = $ <strong>15</strong></div>
+            </div>
+            <div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:6px;padding:.6rem;font-size:13px">
+              <div style="color:#888;font-size:11px;margin-bottom:.3rem">e 정확히 3개</div>
+              <div class="cells-mini" style="display:flex;gap:2px;margin:.2rem 0">
+                <div class="cm cm-e">e</div><div class="cm cm-e">e</div><div class="cm cm-e">e</div>
+              </div>
+              <div style="color:#555">1가지 → <strong>1</strong></div>
+            </div>
+          </div>
+          <div class="formula">$75 + 15 + 1 = $ <strong>91</strong></div>
+          <p style="margin-top:.5rem;font-size:13px;color:#555">논리적으로 명확하지만, 세 가지 경우를 모두 따로 계산해야 한다.</p>
+        </div>
+      </div>
+
+      <!-- Method 3 — Best -->
+      <div class="method method-best">
+        <div class="method-head">
+          <span class="tag tag-star">★ 방법 3</span>
+          <span class="title">e가 처음 등장하는 위치로 경우 나누기</span>
+        </div>
+        <div class="method-body">
+          <p style="font-size:13px;color:#444;margin-bottom:.75rem">
+            "첫 번째 e의 위치"를 기준으로 잡으면: 그 앞 자리는 반드시 e가 아닌 것(5가지), 해당 자리는 e 고정, 그 뒤는 무엇이든 자유(6가지).
+          </p>
+          <div class="case-grid">
+            <div class="case-card">
+              <div class="clabel">첫 e = 1번째</div>
+              <div class="cells-mini">
+                <div class="cm cm-e">e</div>
+                <div class="cm cm-f">*</div>
+                <div class="cm cm-f">*</div>
+              </div>
+              <div class="cform">$1 \times 6 \times 6$</div>
+              <div class="count">36</div>
+            </div>
+            <div class="case-card">
+              <div class="clabel">첫 e = 2번째</div>
+              <div class="cells-mini">
+                <div class="cm cm-n">≠e</div>
+                <div class="cm cm-e">e</div>
+                <div class="cm cm-f">*</div>
+              </div>
+              <div class="cform">$5 \times 1 \times 6$</div>
+              <div class="count">30</div>
+            </div>
+            <div class="case-card">
+              <div class="clabel">첫 e = 3번째</div>
+              <div class="cells-mini">
+                <div class="cm cm-n">≠e</div>
+                <div class="cm cm-n">≠e</div>
+                <div class="cm cm-e">e</div>
+              </div>
+              <div class="cform">$5 \times 5 \times 1$</div>
+              <div class="count">25</div>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="cm cm-e" style="display:inline-flex">e</span> e 고정</span>
+            <span class="legend-item"><span class="cm cm-n" style="display:inline-flex">≠e</span> e 아닌 것(5가지)</span>
+            <span class="legend-item"><span class="cm cm-f" style="display:inline-flex">*</span> 자유(6가지)</span>
+          </div>
+          <div class="sum-line">
+            <span class="sc sc1">36</span><span class="opc">+</span>
+            <span class="sc sc2">30</span><span class="opc">+</span>
+            <span class="sc sc3">25</span><span class="opc">=</span>
+            <span class="sum-result">91</span>
+          </div>
+          <p style="margin-top:.75rem;font-size:13px;color:#1a7a3c;font-weight:500">
+            기준 하나만으로 세 경우가 자연스럽게 분리되고, 각각의 계산이 단순한 곱셈으로 떨어진다. 경우들이 겹치지 않음은 기준 자체에서 구조적으로 보장된다.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <p>세 방법 모두 답은 91로 같다. 하지만 방법 3은 단순히 "계산이 편한 방법"이 아니다. "첫 e의 위치"라는 기준을 고른 순간, 모든 경우가 겹침 없이 분리된다는 사실이 논리적으로 자동 보장된다. 그리고 이 방식은 문자열 길이나 알파벳 크기가 달라져도 즉시 일반화된다 — 첫 e가 $i$번째일 때의 경우의 수는 $5^{i-1} \times 6^{n-i}$.</p>
+
+    <p>이처럼 <strong>어떤 기준으로 나누는가가 풀이의 복잡도와 일반성을 결정</strong>한다. 이 간단한 예제가 보여주는 원리는, 사실 수학의 가장 어렵고 중요한 문제들에서도 동일하게 작동한다.</p>
+
+    <hr class="divider">
+
+    <h2>🗺️ 사색 정리 — 경우 나누기가 불가능의 벽에 부딪힌 순간</h2>
+
+    <p>경우 나누기가 수학에서 얼마나 핵심적인 역할을 하는지, 그리고 그것이 얼마나 어려운 과제가 될 수 있는지를 보여주는 가장 극적인 사례 중 하나가 <strong>사색 정리(Four Color Theorem)</strong>다.</p>
+
+    <p>명제 자체는 놀랍도록 단순하다.</p>
+
+    <div class="pullquote">
+      어떤 지도라도 인접한 나라가 같은 색을 쓰지 않도록 색칠하는 데 <strong>4가지 색이면 충분하다.</strong>
+    </div>
+
+    <div class="map-demo">
+      <svg viewBox="0 0 400 220" width="400" height="220">
+        <rect x="10" y="10" width="380" height="200" rx="8" fill="#f0f0ee" stroke="#ccc" stroke-width="1"/>
+        <polygon points="30,30 180,30 180,110 30,110" fill="#6baed6" stroke="#fff" stroke-width="2"/>
+        <polygon points="180,30 370,30 370,80 180,80" fill="#fd8d3c" stroke="#fff" stroke-width="2"/>
+        <polygon points="180,80 370,80 370,110 180,110" fill="#74c476" stroke="#fff" stroke-width="2"/>
+        <polygon points="30,110 130,110 130,195 30,195" fill="#fd8d3c" stroke="#fff" stroke-width="2"/>
+        <polygon points="130,110 250,110 250,195 130,195" fill="#9ecae1" stroke="#fff" stroke-width="2"/>
+        <polygon points="250,110 370,110 370,195 250,195" fill="#6baed6" stroke="#fff" stroke-width="2"/>
+        <polygon points="180,30 230,30 180,80" fill="#74c476" stroke="#fff" stroke-width="2"/>
+        <text x="95" y="75" text-anchor="middle" fill="white" font-family="sans-serif" font-size="13" font-weight="bold">A</text>
+        <text x="265" y="60" text-anchor="middle" fill="white" font-family="sans-serif" font-size="13" font-weight="bold">B</text>
+        <text x="270" y="100" text-anchor="middle" fill="white" font-family="sans-serif" font-size="13" font-weight="bold">C</text>
+        <text x="78" y="158" text-anchor="middle" fill="white" font-family="sans-serif" font-size="13" font-weight="bold">D</text>
+        <text x="185" y="158" text-anchor="middle" fill="white" font-family="sans-serif" font-size="13" font-weight="bold">E</text>
+        <text x="308" y="158" text-anchor="middle" fill="white" font-family="sans-serif" font-size="13" font-weight="bold">F</text>
+        <rect x="30" y="205" width="12" height="12" fill="#6baed6" rx="2"/>
+        <text x="46" y="215" font-family="sans-serif" font-size="11" fill="#555">색 1</text>
+        <rect x="90" y="205" width="12" height="12" fill="#fd8d3c" rx="2"/>
+        <text x="106" y="215" font-family="sans-serif" font-size="11" fill="#555">색 2</text>
+        <rect x="150" y="205" width="12" height="12" fill="#74c476" rx="2"/>
+        <text x="166" y="215" font-family="sans-serif" font-size="11" fill="#555">색 3</text>
+        <rect x="210" y="205" width="12" height="12" fill="#9ecae1" rx="2"/>
+        <text x="226" y="215" font-family="sans-serif" font-size="11" fill="#555">색 4</text>
+        <text x="370" y="215" text-anchor="end" font-family="sans-serif" font-size="10" fill="#aaa">인접 구역은 서로 다른 색</text>
+      </svg>
+      <div class="caption">어떤 지도라도 4색으로 인접한 나라를 모두 다르게 칠할 수 있다 — 사색 정리의 주장</div>
+    </div>
+
+    <p>이 명제는 1852년 처음 제기된 이후 <strong>120년 이상</strong> 증명되지 못한 채 수학자들을 괴롭혔다. 수많은 증명 시도가 있었고, 그 중 몇 가지는 10여 년 이상 맞다고 여겨지다가 오류가 발견되기도 했다.</p>
+
+    <p>결국 1976년 케네스 아펠(Kenneth Appel)과 볼프강 하켄(Wolfgang Haken)이 증명에 성공했는데, 그 방법이 충격적이었다.</p>
+
+    <div class="four-color-banner">
+      <h3>1,936가지 경우 — 인간의 손으로는 불가능했다</h3>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="big">1,936</div>
+          <div class="small">검증이 필요한<br>환원 가능 배열의 수</div>
+        </div>
+        <div class="stat-box">
+          <div class="big">1,200시간+</div>
+          <div class="small">일리노이대 컴퓨터의<br>계산 시간</div>
+        </div>
+        <div class="stat-box">
+          <div class="big">1976</div>
+          <div class="small">최초 컴퓨터 보조<br>수학 증명의 해</div>
+        </div>
+      </div>
+      <p>아펠과 하켄의 전략은 다음과 같았다. 사색 정리가 거짓이라면, 4색으로 칠할 수 없는 지도 중 가장 단순한 것(최소 반례)이 반드시 존재한다. 그리고 그 최소 반례는 특정한 구조적 패턴들 — "환원 불가능 배열(unavoidable configuration)"들 중 하나를 반드시 포함해야 한다. 이 패턴들을 모두 식별하고, 각각이 최소 반례에 포함될 수 없음을 보이면 증명이 완성된다.</p>
+      <p>그런데 그 패턴의 수가 <strong>1,936개</strong>였다. 각각에 대해 "이 패턴을 포함하는 지도는 항상 4색으로 칠할 수 있다"는 것을 확인해야 했는데, 이를 사람이 손으로 검증하는 것은 현실적으로 불가능했다. 아펠과 하켄은 컴퓨터 프로그램을 작성해 1,200시간 이상을 돌려 전체를 검증했다.</p>
+      <p>수학 역사상 최초로 <strong>컴퓨터 없이는 완성될 수 없는 증명</strong>이 탄생한 순간이었다.</p>
+    </div>
+
+    <p>사색 정리의 사례는 경우 나누기의 두 가지 본질적 어려움을 동시에 보여준다. 첫째, <strong>어떤 패턴들을 봐야 하는가</strong>를 결정하는 것 — 아펠과 하켄은 이 패턴 목록을 구성하는 데 수년을 보냈다. 둘째, 그 경우들의 수가 인간이 감당할 수 없을 만큼 많아질 때 어떻게 할 것인가.</p>
+
+    <p>이후 1997년 로버트슨(Robertson), 샌더스(Sanders), 시모어(Seymour), 토머스(Thomas)의 개선된 증명은 검증해야 할 배열의 수를 633개로 줄였지만, 여전히 컴퓨터의 도움이 필요했다. 경우 나누기의 설계를 개선하면 경우의 수가 줄어든다 — 이것이 바로 더 좋은 경우 나누기를 찾아야 하는 이유다.</p>
+
+    <hr class="divider">
+
+    <h2>💡 경우 나누기 능력이 중요한 이유</h2>
+
+    <p>사색 정리와 같은 극단적인 사례를 차치하더라도, 경우 나누기는 수학 전반에서 핵심적인 역할을 한다.</p>
+
+    <ul class="insight-list">
+      <li>
+        <span class="icon">①</span>
+        <div><strong>복잡한 문제를 단순한 조각으로 분해한다.</strong> 전체를 한 번에 다룰 수 없을 때, 각 경우를 따로 처리한 뒤 합산하면 된다. 이 분해 능력이 없으면 다루기 어려운 문제의 상당수는 아예 손을 댈 수 없다.</div>
+      </li>
+      <li>
+        <span class="icon">②</span>
+        <div><strong>증명의 완전성을 보장한다.</strong> 수학적 증명에서 경우 나누기는 "모든 가능성을 빠짐없이 다루었다"는 것을 보이는 핵심 도구다. 놓친 경우가 하나라도 있으면 증명 전체가 무너진다.</div>
+      </li>
+      <li>
+        <span class="icon">③</span>
+        <div><strong>기준 선택이 계산의 효율을 결정한다.</strong> 앞서 본 예제처럼, 어떤 기준을 고르느냐에 따라 풀이가 복잡해지기도 하고 단순해지기도 한다. 이 선택은 창의적 판단의 영역이다.</div>
+      </li>
+      <li>
+        <span class="icon">④</span>
+        <div><strong>일반화의 발판이 된다.</strong> 경우 나누기가 명확하게 설계되면, 특수한 경우의 풀이가 자연스럽게 일반적인 공식으로 이어진다. "첫 e의 위치"로 나누는 방식이 임의의 $n$에 바로 적용되었듯이.</div>
+      </li>
+      <li>
+        <span class="icon">⑤</span>
+        <div><strong>사색 정리처럼 경우의 수가 폭발할 수 있다.</strong> 때로는 경우 나누기 자체가 문제가 될 만큼 많은 경우가 생긴다. 이를 줄이는 것이 수학자의 주요 과제가 되기도 한다.</div>
+      </li>
+    </ul>
+
+    <hr class="divider">
+
+    <div class="closing">
+      <h3>📋 좋은 경우 나누기를 기르는 법</h3>
+      <p>경우 나누기 실력은 "몇 가지로 나누는가"를 연습하는 것으로 늘지 않는다. 핵심은 <strong>"왜 이 기준으로 나누어야 하는가"를 스스로 설명할 수 있는 것</strong>이다.</p>
+      <p style="margin-top:.75rem">같은 문제를 여러 방법으로 풀고, 각 방법의 장단점을 비교해보는 훈련이 가장 효과적이다. 풀렸다고 바로 넘어가지 말고, "더 자연스러운 나누기가 있지 않을까?"를 한 번 더 고민하는 습관 — 그것이 이 능력을 키우는 가장 직접적인 방법이다.</p>
+      <p style="margin-top:.75rem">물론 이런 감각을 선천적으로 타고나는 사람들이 있다. 수많은 선택지 중에서 가장 자연스러운 기준을 직관적으로 포착하는 능력 — 이것이 두드러지는 학생이 수학 방면의 영재일 확률이 높다. 하지만 선천적 재능이 전부는 아니다. 이 감각은 훈련으로 충분히 발전한다.</p>
+      <p style="margin-top:.75rem">그리고 때로는 아무리 좋은 기준을 찾아도 경우의 수를 줄일 수 없는 문제가 있다. 그때 수학자들이 선택한 것처럼, 도구를 확장하면 된다. 컴퓨터든, 새로운 수학적 구조든.</p>
+      <div class="final-quote">
+        좋은 경우 나누기는 계산을 줄이는 것이 아니라, 문제의 본질적 구조를 드러낸다.
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /page -->
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+<script>
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$',  right: '$',  display: false}
+    ],
+    throwOnError: false
+  });
+</script>
+</body>
+</html>
