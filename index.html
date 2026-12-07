@@ -480,14 +480,54 @@
     padding: 1px 4px;
     font-weight: 500;
   }
+
+  /* Math article index */
+  .math-jump {
+    display: inline-flex; align-items: center; min-height: 44px;
+    margin: 0 0 14px; padding: 6px 17px; border: 1px solid #f5c842;
+    border-radius: 999px; color: #f5c842; font-size: .9rem; font-weight: 700;
+    text-decoration: none;
+  }
+  .math-jump:hover { background: #f5c842; color: #1e2c5a; }
+  .math-jump:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+  .math-toc {
+    margin-top: 64px; padding: clamp(18px, 4vw, 32px);
+    border: 1px solid var(--border); border-radius: 16px;
+    background: var(--paper-warm); scroll-margin-top: 20px;
+  }
+  .math-toc h2 { margin: 0 0 10px; }
+  .math-toc .math-toc-intro { margin: 0 0 24px; color: var(--ink-soft); font-size: .9rem; }
+  .math-toc-group + .math-toc-group {
+    margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);
+  }
+  .math-toc-group h3 {
+    margin: 0 0 7px; color: var(--ink);
+    font: 700 1rem/1.5 'Noto Serif KR', serif;
+  }
+  .math-toc-group ul { margin: 0; padding-left: 1.15rem; list-style-type: disc; }
+  .math-toc-group li { margin: 0; padding: 4px 0; }
+  .math-toc-group li + li { margin-top: 8px; }
+  .math-toc-group a {
+    color: var(--blue); font-weight: 700;
+    text-decoration: underline; text-underline-offset: .18em;
+    overflow-wrap: anywhere;
+  }
+  .math-toc-group a:hover { color: var(--ink); }
+  .math-toc-group a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  .math-toc-group p { margin: 3px 0 0; color: var(--ink-soft); font-size: .85rem; }
+  .math-toc-label {
+    display: inline-block; margin-right: .4em; color: var(--ink-soft); font-size: .75rem;
+  }
+  #translation { scroll-margin-top: 20px; }
 </style>
 </head>
 <body>
 
 <!-- Header — dark navy, centered -->
-<header>
+<header id="translation" tabindex="-1">
   <h1>왜 <em>x + a</em> 대신<br><em>x − a</em>를 넣을까?</h1>
   <p class="subtitle">억지로 외워야 했던 그 공식, 사실 지극히 논리적이었습니다.<br>'집합'이라는 작은 관점의 전환으로 모든 것이 명확해집니다.</p>
+  <a class="math-jump" href="#math-articles">수학 글 전체 보기 <span aria-hidden="true">&nbsp;↓</span></a>
   <div class="hero-meta">⏱ 읽는 데 약 5분 &nbsp;·&nbsp; 🎛 직접 조작하며 확인</div>
 </header>
 
@@ -647,6 +687,52 @@
 <div class="chart-wrap">
   <canvas id="mathChart"></canvas>
 </div>
+
+<nav class="math-toc" id="math-articles" aria-labelledby="math-articles-heading" tabindex="-1">
+  <h2 id="math-articles-heading">수학 글 전체 보기</h2>
+  <p class="math-toc-intro">수학 글 16편을 다섯 주제로 묶었습니다.</p>
+  <section class="math-toc-group">
+    <h3>함수와 수의 표현</h3>
+    <ul>
+      <li><a href="#translation">평행이동, 왜 x+a 대신 x−a를 넣을까?</a><p>그래프를 점들의 집합으로 보면, 평행이동에서 왜 반대 부호를 쓰는지 알 수 있습니다.</p></li>
+      <li><a href="https://rosakim59.github.io/inverse_function_blog.html">관계를 뒤집으면 역함수가 나온다</a><p>관계의 방향을 뒤집었을 때 언제 다시 함수가 되는지 살펴봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/minus-sign-duality.html">빼기와 음의 부호 — 같은 모양, 다른 역할</a><p>같은 기호 ‘−’가 뺄셈과 덧셈의 역원을 어떻게 나타내는지 구별합니다.</p></li>
+    </ul>
+  </section>
+  <section class="math-toc-group">
+    <h3>논리와 증명</h3>
+    <ul>
+      <li><a href="https://rosakim59.github.io/negation-of-conditional.html">조건문의 부정 — 어디서 길을 잃는가</a><p>조건문이 거짓이 되는 경우를 진리표에서 찾아봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/empty-set-subset.html">공집합은 왜 모든 집합의 부분집합인가</a><p>부분집합의 정의에서 ‘공허한 참’이 어떻게 나오는지 살펴봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/casediv_blog.html">수학에서 경우 나누기가 그토록 중요한 이유</a><p>경우를 어떻게 나누느냐에 따라 풀이가 달라지는 예를 살펴봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/proof-by-contradiction.html">귀류법 — 존재하지 않는 세계를 상상하는 증명법</a><p>결론의 반대를 가정해 모순을 이끌어 내는 과정을 따라갑니다.</p></li>
+    </ul>
+  </section>
+  <section class="math-toc-group">
+    <h3>세기와 조합</h3>
+    <ul>
+      <li><a href="https://rosakim59.github.io/counting_blog.html">곱할까, 더할까? — 수형도 한 그루면 충분합니다</a><p>수형도의 가지를 따라 합의 법칙과 곱의 법칙을 구별합니다.</p></li>
+      <li><a href="https://rosakim59.github.io/counting-balls-cells.html">세기(counting)의 통일된 언어 — 공과 셀로 읽는 순열과 조합</a><p>공과 셀의 배치로 순열과 조합을 한 틀에서 바라봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/double-counting-matrix.html">같은 표를 두 번 세기</a><p>0–1 행렬을 행과 열 방향으로 각각 세어 조합적 항등식을 얻습니다.</p></li>
+      <li><a href="https://rosakim59.github.io/binomial-theorem-freshmen-dream.html">이항정리와 freshman’s dream — 틀린 공식이 맞아떨어지는 세계</a><p>이항정리에서 출발해 소수 표수에서는 왜 ‘틀린 공식’이 성립하는지 봅니다.</p></li>
+    </ul>
+  </section>
+  <section class="math-toc-group">
+    <h3>나눗셈과 나머지</h3>
+    <ul>
+      <li><a href="https://rosakim59.github.io/division-algorithm-part1.html"><span class="math-toc-label">1편</span>2에서는 참이고 4에서는 거짓인 이유</a><p>제곱의 짝수성과 4의 배수 조건을 나머지로 비교합니다.</p></li>
+      <li><a href="https://rosakim59.github.io/division-algorithm-part2.html"><span class="math-toc-label">2편</span>순환소수에서 다항식까지</a><p>정수에서 출발한 나눗셈 정리를 순환소수와 다항식으로 넓혀 봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/division-algorithm.html"><span class="math-toc-label">한 편으로 읽기</span>나눗셈 정리: 당연한 것의 증명</a><p>정수의 나머지부터 순환소수와 다항식으로의 확장까지 한 글에서 읽습니다.</p></li>
+    </ul>
+  </section>
+  <section class="math-toc-group">
+    <h3>동치관계와 동치류</h3>
+    <ul>
+      <li><a href="https://rosakim59.github.io/equivalence-relation-part1.html"><span class="math-toc-label">1편</span>½과 ³⁄₆은 정말 같은 수인가?</a><p>분수에서 ‘같은 수’를 뜻하는 동치관계와 기약분수의 역할을 살펴봅니다.</p></li>
+      <li><a href="https://rosakim59.github.io/equivalence-relation-part2.html"><span class="math-toc-label">2편</span>저 화살표와 이 화살표는 정말 같은가?</a><p>서로 다른 유향선분이 어떻게 같은 벡터를 나타내는지 살펴봅니다.</p></li>
+    </ul>
+  </section>
+</nav>
 
 <footer>
   <div class="motto">"수학은 외우는 것이 아니라 이해하는 것이다."</div>
